@@ -1,0 +1,2 @@
+-- Replace this file with the team's database schema or export script.
+-- The final project should contain the tables required by the application.

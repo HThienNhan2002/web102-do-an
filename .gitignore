@@ -1,0 +1,82 @@
+# Operating systems
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Editors and IDEs
+.idea/
+.vscode/
+.vs/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+*.code-workspace
+
+# Logs and temporary files
+*.log
+*.tmp
+*.temp
+*.bak
+*.swp
+*~
+~$*
+*.pid
+
+# Secrets and local configuration
+.env
+.env.*
+!.env.example
+!**/.env.example
+*.key
+*.pem
+*.p12
+*.pfx
+secrets.*
+*.local
+
+# PHP and Composer
+**/vendor/
+**/auth.json
+**/.phpunit.result.cache
+
+# Laravel generated and local files
+**/storage/logs/*
+**/storage/framework/cache/*
+**/storage/framework/sessions/*
+**/storage/framework/testing/*
+**/storage/framework/views/*
+**/bootstrap/cache/*.php
+**/public/storage
+**/storage/*.key
+
+# JavaScript and Node.js
+**/node_modules/
+**/.npm/
+**/.pnpm-store/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Front-end framework and bundler output
+**/public/build/
+**/.vite/
+**/.parcel-cache/
+**/.next/
+**/.nuxt/
+**/.svelte-kit/
+
+# Test and coverage output
+coverage/
+**/.nyc_output/
+
+# Local database temporary files
+*.sqlite-journal
+*.sqlite-shm
+*.sqlite-wal
+
+# Generic local and generated files
+.cache/
+tmp/
+temp/
