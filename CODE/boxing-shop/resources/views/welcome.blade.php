@@ -54,29 +54,7 @@
                 <div class="text-[13px] leading-[20px] flex-1 p-6 pb-6 lg:p-20 lg:pb-10 bg-white dark:bg-[#161615] dark:text-[#EDEDEC] shadow-[inset_0px_0px_0px_1px_rgba(26,26,0,0.16)] dark:shadow-[inset_0px_0px_0px_1px_#fffaed2d] rounded-bl-lg rounded-br-lg lg:rounded-tl-lg lg:rounded-br-none">
                     <h1 class="mb-1 font-medium">Cửa hàng găng tay boxing</h1>
                     @php
-                        $danhSachSanPham = [
-                            [
-                                'ten' => 'Găng tay boxing 12 oz',
-                                'mau' => 'Trắng',
-                                'gia' => 450000,
-                                'soluong' => 6,
-                                'tonkho' => 8,
-                            ],
-                            [
-                                'ten' => 'Găng tay boxing 14 oz',
-                                'mau' => 'Đen',
-                                'gia' => 520000,
-                                'soluong' => 2,
-                                'tonkho' => 0,
-                            ],
-                            [
-                                'ten' => 'Găng tay boxing 16 oz',
-                                'mau' => 'Đỏ',
-                                'gia' => 600000,
-                                'soluong' => 2,
-                                'tonkho' => 5,
-                            ],
-                        ];
+                        $danhSachSanPham = config('san_pham');
                         $tongtien = 0;
                         $tongsoluong = 0;
                     @endphp
@@ -100,6 +78,7 @@
                     @if ($sanPham['soluong'] > $sanPham['tonkho'])
                         <p>Số lượng chọn vượt tồn kho</p>
                     @endif
+                    <a href="/gang-tay-{{ $sanPham['oz'] }}-oz">Xem chi tiết</a>
                     </article>
                     @endforeach
                     <p class="mb-1 text-[#706f6c] dark:text-[#A1A09A]">Tổng tiền: {{number_format($tongtien, 0, ',', '.') }} đồng</p>
