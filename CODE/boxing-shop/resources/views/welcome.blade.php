@@ -52,18 +52,8 @@
         <div class="flex items-center justify-center w-full transition-opacity opacity-100 duration-750 lg:grow starting:opacity-0">
             <main class="flex max-w-[335px] w-full flex-col-reverse lg:max-w-4xl lg:flex-row">
                 <div class="text-[13px] leading-[20px] flex-1 p-6 pb-6 lg:p-20 lg:pb-10 bg-white dark:bg-[#161615] dark:text-[#EDEDEC] shadow-[inset_0px_0px_0px_1px_rgba(26,26,0,0.16)] dark:shadow-[inset_0px_0px_0px_1px_#fffaed2d] rounded-bl-lg rounded-br-lg lg:rounded-tl-lg lg:rounded-br-none">
-                    <h1 class="mb-1 font-medium">Cửa hàng găng tay boxing</h1>
-                    @php
-                        $danhSachSanPham = config('san_pham');
-                        $tongtien = 0;
-                        $tongsoluong = 0;
-                    @endphp
+                    <h1 class="mb-1 font-medium">{{$tenCuaHang}}</h1>
                     @foreach ($danhSachSanPham as $sanPham)
-                    @php
-                        $tongtien += $sanPham['gia']*$sanPham['soluong'];
-                        $tongsoluong += $sanPham['soluong'];
-                    @endphp
-
                     <article class="mb-4 border p-6">
                     <h2 class="mb-1 font-medium">{{ $sanPham['ten'] }}</h2>
                     <p class="mb-1 text-[#706f6c] dark:text-[#A1A09A]">Giá: {{number_format($sanPham['gia'], 0, ',', '.')}} đồng</p>
@@ -81,9 +71,9 @@
                     <a href="/gang-tay-{{ $sanPham['oz'] }}-oz">Xem chi tiết</a>
                     </article>
                     @endforeach
-                    <p class="mb-1 text-[#706f6c] dark:text-[#A1A09A]">Tổng tiền: {{number_format($tongtien, 0, ',', '.') }} đồng</p>
-                    <p class="mb-1 text-[#706f6c] dark:text-[#A1A09A]">Tổng số lượng: {{$tongsoluong}}</p>
-                    <p class="mb-1 text-[#706f6c] dark:text-[#A1A09A]">Tổng số mẫu: {{count($danhSachSanPham)}}</p>
+                    <p class="mb-1 text-[#706f6c] dark:text-[#A1A09A]">Tổng tiền: {{number_format($tongTien, 0, ',', '.') }} đồng</p>
+                    <p class="mb-1 text-[#706f6c] dark:text-[#A1A09A]">Tổng số lượng: {{$tongSoLuong}}</p>
+                    <p class="mb-1 text-[#706f6c] dark:text-[#A1A09A]">Tổng số mẫu: {{$tongSoMau}}</p>
                 </div>
             </main>
         </div>
