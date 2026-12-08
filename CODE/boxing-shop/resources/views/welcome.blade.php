@@ -53,26 +53,48 @@
             <main class="flex max-w-[335px] w-full flex-col-reverse lg:max-w-4xl lg:flex-row">
                 <div class="text-[13px] leading-[20px] flex-1 p-6 pb-6 lg:p-20 lg:pb-10 bg-white dark:bg-[#161615] dark:text-[#EDEDEC] shadow-[inset_0px_0px_0px_1px_rgba(26,26,0,0.16)] dark:shadow-[inset_0px_0px_0px_1px_#fffaed2d] rounded-bl-lg rounded-br-lg lg:rounded-tl-lg lg:rounded-br-none">
                     <h1 class="mb-1 font-medium">{{$tenCuaHang}}</h1>
-                    @foreach ($danhSachSanPham as $sanPham)
+                    <form method="GET">
+                        <label for='tu-khoa'>Nhập tên sản phẩm:</label>
+                        <input type="text" id="tu-khoa" name="tu_khoa"
+                            value="{{request('tu_khoa','')}}"
+                            placeholder="Nhập tên sản phẩm">
+                        <label for="gia-tu">Giá từ:</label>
+                        <input type="number" id="gia-tu" name="gia_tu"
+                            min="0"
+                            value="{{ request('gia_tu', '') }}">
+                        <label for="gia-den">Giá đén:</label>
+                        <input type="number" id="gia-den" name="gia_den"
+                            min="0"
+                            value="{{ request('gia_den', '') }}">
+                        <label>
+                            <input type="checkbox" name="con_hang" value=1 
+                                @checked(request('con_hang'))>
+                            Chỉ hiển thị sản phẩm còn hàng
+                        </label>                    
+                        <button type="submit">Tìm kiếm</button>
+                    </form>
+                    @forelse ($danhSachSanPham as $sanPham)
                     <article class="mb-4 border p-6">
                     <h2 class="mb-1 font-medium">{{ $sanPham['ten'] }}</h2>
                     <p class="mb-1 text-[#706f6c] dark:text-[#A1A09A]">Giá: {{number_format($sanPham['gia'], 0, ',', '.')}} đồng</p>
-                    <p class="mb-1 text-[#706f6c] dark:text-[#A1A09A]">Số lượng: {{$sanPham['soluong']}}</p>
-                    <p class="mb-1 text-[#706f6c] dark:text-[#A1A09A]">Thành Tiền: {{number_format($sanPham['gia']*$sanPham['soluong'], 0, ',', '.')}} đồng</p>
+                    {{-- <p class="mb-1 text-[#706f6c] dark:text-[#A1A09A]">Số lượng: {{$sanPham['soluong']}}</p>
+                    <p class="mb-1 text-[#706f6c] dark:text-[#A1A09A]">Thành Tiền: {{number_format($sanPham['gia']*$sanPham['soluong'], 0, ',', '.')}} đồng</p> --}}
                     <p class="mb-1 text-[#706f6c] dark:text-[#A1A09A]">Màu: {{$sanPham['mau']}}</p>
                     @if ($sanPham['tonkho'] > 0)
                         <p>Còn {{$sanPham['tonkho']}} đôi trong kho</p>
                     @else
                         <p>Hết hàng</p>
                     @endif
-                    @if ($sanPham['soluong'] > $sanPham['tonkho'])
+                    {{-- @if ($sanPham['soluong'] > $sanPham['tonkho'])
                         <p>Số lượng chọn vượt tồn kho</p>
-                    @endif
+                    @endif --}}
                     <a href="/gang-tay-{{ $sanPham['oz'] }}-oz">Xem chi tiết</a>
                     </article>
-                    @endforeach
-                    <p class="mb-1 text-[#706f6c] dark:text-[#A1A09A]">Tổng tiền: {{number_format($tongTien, 0, ',', '.') }} đồng</p>
-                    <p class="mb-1 text-[#706f6c] dark:text-[#A1A09A]">Tổng số lượng: {{$tongSoLuong}}</p>
+                    @empty
+                        <p>Không tìm thấy sản phẩm phù hợp.</p>
+                    @endforelse
+                    {{-- <p class="mb-1 text-[#706f6c] dark:text-[#A1A09A]">Tổng tiền: {{number_format($tongTien, 0, ',', '.') }} đồng</p>
+                    <p class="mb-1 text-[#706f6c] dark:text-[#A1A09A]">Tổng số lượng: {{$tongSoLuong}}</p> --}}
                     <p class="mb-1 text-[#706f6c] dark:text-[#A1A09A]">Tổng số mẫu: {{$tongSoMau}}</p>
                 </div>
             </main>
