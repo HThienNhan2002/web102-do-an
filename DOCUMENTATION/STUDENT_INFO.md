@@ -11,8 +11,6 @@
 
 | No. | Full name | Student ID | Main responsibility |
 | --- | --- | --- | --- |
-| 1 | Replace with name | Replace with ID | Replace with responsibility |
-| 2 | Replace with name | Replace with ID | Replace with responsibility |
-| 3 | Replace with name | Replace with ID | Replace with responsibility |
+| 1 | Huỳnh Thiện Nhân | 2331120013 | Phân tích yêu cầu, thiết kế cơ sở dữ liệu, phát triển chức năng xem và lọc sản phẩm, kiểm thử và viết báo cáo. |
 
 Add rows when necessary. Remove unused rows before submission.
