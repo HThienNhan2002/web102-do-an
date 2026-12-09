@@ -73,29 +73,35 @@
                         </label>                    
                         <button type="submit">Tìm kiếm</button>
                     </form>
-                    @forelse ($danhSachSanPham as $sanPham)
-                    <article class="mb-4 border p-6">
-                    <h2 class="mb-1 font-medium">{{ $sanPham['ten'] }}</h2>
-                    <p class="mb-1 text-[#706f6c] dark:text-[#A1A09A]">Giá: {{number_format($sanPham['gia'], 0, ',', '.')}} đồng</p>
-                    {{-- <p class="mb-1 text-[#706f6c] dark:text-[#A1A09A]">Số lượng: {{$sanPham['soluong']}}</p>
-                    <p class="mb-1 text-[#706f6c] dark:text-[#A1A09A]">Thành Tiền: {{number_format($sanPham['gia']*$sanPham['soluong'], 0, ',', '.')}} đồng</p> --}}
-                    <p class="mb-1 text-[#706f6c] dark:text-[#A1A09A]">Màu: {{$sanPham['mau']}}</p>
-                    @if ($sanPham['tonkho'] > 0)
-                        <p>Còn {{$sanPham['tonkho']}} đôi trong kho</p>
+                    @if (filled($thongBao))
+                        <p style="color: red;">
+                            {{$thongBao}}
+                        </p>
                     @else
-                        <p>Hết hàng</p>
+                        @forelse ($danhSachSanPham as $sanPham)
+                        <article class="mb-4 border p-6">
+                        <h2 class="mb-1 font-medium">{{ $sanPham['ten'] }}</h2>
+                        <p class="mb-1 text-[#706f6c] dark:text-[#A1A09A]">Giá: {{number_format($sanPham['gia'], 0, ',', '.')}} đồng</p>
+                        {{-- <p class="mb-1 text-[#706f6c] dark:text-[#A1A09A]">Số lượng: {{$sanPham['soluong']}}</p>
+                        <p class="mb-1 text-[#706f6c] dark:text-[#A1A09A]">Thành Tiền: {{number_format($sanPham['gia']*$sanPham['soluong'], 0, ',', '.')}} đồng</p> --}}
+                        <p class="mb-1 text-[#706f6c] dark:text-[#A1A09A]">Màu: {{$sanPham['mau']}}</p>
+                        @if ($sanPham['tonkho'] > 0)
+                            <p>Còn {{$sanPham['tonkho']}} đôi trong kho</p>
+                        @else
+                            <p>Hết hàng</p>
+                        @endif
+                        {{-- @if ($sanPham['soluong'] > $sanPham['tonkho'])
+                            <p>Số lượng chọn vượt tồn kho</p>
+                        @endif --}}
+                        <a href="/gang-tay-{{ $sanPham['oz'] }}-oz">Xem chi tiết</a>
+                        </article>
+                        @empty
+                            <p>Không tìm thấy sản phẩm phù hợp.</p>
+                        @endforelse
+                        {{-- <p class="mb-1 text-[#706f6c] dark:text-[#A1A09A]">Tổng tiền: {{number_format($tongTien, 0, ',', '.') }} đồng</p>
+                        <p class="mb-1 text-[#706f6c] dark:text-[#A1A09A]">Tổng số lượng: {{$tongSoLuong}}</p> --}}
+                        <p class="mb-1 text-[#706f6c] dark:text-[#A1A09A]">Tổng số mẫu: {{$tongSoMau}}</p>
                     @endif
-                    {{-- @if ($sanPham['soluong'] > $sanPham['tonkho'])
-                        <p>Số lượng chọn vượt tồn kho</p>
-                    @endif --}}
-                    <a href="/gang-tay-{{ $sanPham['oz'] }}-oz">Xem chi tiết</a>
-                    </article>
-                    @empty
-                        <p>Không tìm thấy sản phẩm phù hợp.</p>
-                    @endforelse
-                    {{-- <p class="mb-1 text-[#706f6c] dark:text-[#A1A09A]">Tổng tiền: {{number_format($tongTien, 0, ',', '.') }} đồng</p>
-                    <p class="mb-1 text-[#706f6c] dark:text-[#A1A09A]">Tổng số lượng: {{$tongSoLuong}}</p> --}}
-                    <p class="mb-1 text-[#706f6c] dark:text-[#A1A09A]">Tổng số mẫu: {{$tongSoMau}}</p>
                 </div>
             </main>
         </div>

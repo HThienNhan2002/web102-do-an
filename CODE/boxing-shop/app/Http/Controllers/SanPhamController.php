@@ -13,6 +13,10 @@ class SanPhamController extends Controller
         $conHang = request('con_hang');
         $giaTu = request('gia_tu');
         $giaDen = request('gia_den');
+        $thongBao=null;
+        if (filled($giaTu)&&filled($giaDen)&& $giaTu > $giaDen){
+            $thongBao="Giá đến phải lớn hơn hoặc bằng giá từ.";
+        }
         $query = SanPham::query();
         if (filled($tuKhoa)){
             $query->where('ten', 'like', "%$tuKhoa%");
@@ -26,7 +30,11 @@ class SanPhamController extends Controller
         if (filled($giaDen)){
             $query->where('gia', '<=', $giaDen);
         }
-        $danhSachSanPham = $query->get();
+        if (filled($thongBao)){
+            $danhSachSanPham=collect();
+        } else{
+            $danhSachSanPham=$query->get();
+        }
         $tenCuaHang = "Boxing Shop";
         $tongSoMau = count($danhSachSanPham);
         // $tongtien = 0;
@@ -40,6 +48,7 @@ class SanPhamController extends Controller
             'danhSachSanPham' => $danhSachSanPham,
             'tenCuaHang' => $tenCuaHang,
             'tongSoMau' => $tongSoMau,
+            'thongBao' => $thongBao,
             // 'tongTien' => $tongtien,
             // 'tongSoLuong' => $tongsoluong
             ]);
