@@ -12,7 +12,10 @@ Route::post('/gio-hang/{id}', [GioHangController::class, 'them'])
 Route::patch('/gio-hang/{id}', [GioHangController::class, 'capNhat'])
     ->name('gio-hang.cap-nhat');
 Route::delete('/gio-hang/{id}', [GioHangController::class, 'xoa'])->name('gio-hang.xoa');
-
+Route::get('/dat-hang', [GioHangController::class, 'xacNhan'])->name('dat-hang.xac-nhan');
+Route::post('/dat-hang', [GioHangController::class, 'datHang'])
+    ->name('dat-hang.luu')
+    ->block();
 // Route::get('/gang-tay-{oz}-oz', function ($oz) {
 //     foreach (config('san_pham') as $sanPham) {
 //         if ($sanPham['oz'] === (int) $oz) {

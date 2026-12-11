@@ -5,6 +5,10 @@ namespace App\Http\Controllers;
 use App\Models\SanPham;
 
 use Illuminate\Http\Request;
+use App\Models\DonHang;
+use App\Models\ChiTietDonHang;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 class GioHangController extends Controller
 {
@@ -67,5 +71,86 @@ class GioHangController extends Controller
         session()->put('gio_hang', $gioHang);
 
         return redirect('/gio-hang');
+    }
+    public function xacNhan()
+    {
+        $gioHang = session()->get('gio_hang', []);
+        $danhSachSanPham = SanPham::whereIn('id', array_keys($gioHang))->get();
+
+        if ($danhSachSanPham->isEmpty()) {
+            return redirect('/gio-hang');
+        }
+
+        return view('dat-hang', [
+            'gioHang' => $gioHang,
+            'danhSachSanPham' => $danhSachSanPham,
+        ]);
+    }
+        public function datHang(Request $request)
+    {
+        $duLieu = $request->validate([
+            'ho_ten' => ['required', 'string', 'max:100'],
+            'dien_thoai' => ['required', 'regex:/^[0-9]{10}$/'],
+            'dia_chi' => ['required', 'string', 'max:255'],
+        ], [
+            'ho_ten.required' => 'Vui lòng nhập họ tên.',
+            'dien_thoai.required' => 'Vui lòng nhập số điện thoại.',
+            'dien_thoai.regex' => 'Vui lòng nhập đúng 10 chữ số.',
+            'dia_chi.required' => 'Vui lòng nhập địa chỉ nhận hàng.',
+        ]);
+
+        $gioHang = $request->session()->get('gio_hang', []);
+
+        if (empty($gioHang)) {
+            return redirect('/gio-hang');
+        }
+
+        $donHang = DB::transaction(function () use ($duLieu, $gioHang) {
+            $donHang = new DonHang();
+            $donHang->ho_ten = $duLieu['ho_ten'];
+            $donHang->dien_thoai = $duLieu['dien_thoai'];
+            $donHang->dia_chi = $duLieu['dia_chi'];
+            $donHang->tong_tien = 0;
+            $donHang->save();
+
+            foreach ($gioHang as $id => $soLuong) {
+                $sanPham = SanPham::find($id);
+
+                if (!$sanPham) {
+                    throw ValidationException::withMessages([
+                        'gio_hang' => 'Một sản phẩm trong giỏ không còn tồn tại.',
+                    ]);
+                }
+
+                $soDongDaTru = SanPham::whereKey($id)
+                    ->where('tonkho', '>=', $soLuong)
+                    ->decrement('tonkho', $soLuong);
+
+                if ($soDongDaTru === 0) {
+                    throw ValidationException::withMessages([
+                        'gio_hang' => "Mẫu {$sanPham->ten} không còn đủ số đôi bạn đặt.",
+                    ]);
+                }
+
+                $chiTiet = new ChiTietDonHang();
+                $chiTiet->san_pham_id = $sanPham->id;
+                $chiTiet->so_luong = $soLuong;
+                $chiTiet->don_gia = $sanPham->gia;
+                $donHang->chiTiet()->save($chiTiet);
+
+                $donHang->tong_tien += $chiTiet->so_luong * $chiTiet->don_gia;
+            }
+
+            $donHang->save();
+
+            return $donHang;
+        });
+
+        $request->session()->forget('gio_hang');
+
+        return redirect('/gio-hang')->with(
+            'thong_bao',
+            "Đặt hàng thành công. Mã đơn của bạn là #{$donHang->id}."
+        );
     }
 }

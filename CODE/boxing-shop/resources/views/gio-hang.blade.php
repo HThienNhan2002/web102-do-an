@@ -1,4 +1,7 @@
 <h1>Giỏ hàng</h1>
+@if (session('thong_bao'))
+    <p>{{ session('thong_bao') }}</p>
+@endif
 @error('so_luong')
     <p>{{ $message }}</p>
 @enderror
@@ -38,4 +41,7 @@
     <p>Giỏ hàng trống.</p>
 @endforelse
 <p><strong>Tổng tiền: {{ number_format($tongTien, 0, ',', '.') }} đồng</strong></p>
+@if ($danhSachSanPham->isNotEmpty())
+    <p><a href="{{ route('dat-hang.xac-nhan') }}">Tiến hành đặt hàng</a></p>
+@endif
 <a href="/">Tiếp tục mua hàng</a>
