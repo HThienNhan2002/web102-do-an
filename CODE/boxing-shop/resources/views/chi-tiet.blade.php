@@ -9,10 +9,20 @@
         <label for="so-luong">Số đôi muốn mua:</label>
         <input type="number" id="so-luong" name="so_luong"
            min="1" max="{{ $sanPham['tonkho'] }}"
-           value="{{ request('so_luong', 1) }}" required>
+           value="{{ old('so_luong', request('so_luong', 1)) }}" required>
 
         <button type="submit">Tính thành tiền</button>
+        <button type="submit"
+        formmethod="POST"
+        formaction="{{ route('gio-hang.them', ['id' => $sanPham->id]) }}"
+        name="_token"
+        value="{{ csrf_token() }}">
+            Thêm vào giỏ
+        </button>
     </form>
+    @error('so_luong')
+        <p style="color: red;">{{ $message }}</p>
+    @enderror
     @if (request()->has('so_luong'))
         @php
             $soLuong = filter_var(request('so_luong'), FILTER_VALIDATE_INT);

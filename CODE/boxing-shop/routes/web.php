@@ -2,9 +2,17 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\SanPhamController;
+use App\Http\Controllers\GioHangController;
 
 Route::get('/', [SanPhamController::class, 'index']);
 Route::get('/gang-tay-{oz}-oz', [SanPhamController::class, 'show']);
+Route::get('/gio-hang', [GioHangController::class, 'index']);
+Route::post('/gio-hang/{id}', [GioHangController::class, 'them'])
+    ->name('gio-hang.them');
+Route::patch('/gio-hang/{id}', [GioHangController::class, 'capNhat'])
+    ->name('gio-hang.cap-nhat');
+Route::delete('/gio-hang/{id}', [GioHangController::class, 'xoa'])->name('gio-hang.xoa');
+
 // Route::get('/gang-tay-{oz}-oz', function ($oz) {
 //     foreach (config('san_pham') as $sanPham) {
 //         if ($sanPham['oz'] === (int) $oz) {
