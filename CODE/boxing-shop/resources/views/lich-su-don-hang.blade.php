@@ -13,6 +13,12 @@
         <p>Tổng tiền:
             {{ number_format($donHang->tong_tien, 0, ',', '.') }} đồng
         </p>
+        <p>
+            Trạng thái:
+            <strong>
+                {{ \App\Support\TrangThaiDonHang::ten($donHang->trang_thai) }}
+            </strong>
+        </p>
 
         <a href="{{ route('don-hang.chi-tiet', ['id' => $donHang->id]) }}">
             Xem chi tiết

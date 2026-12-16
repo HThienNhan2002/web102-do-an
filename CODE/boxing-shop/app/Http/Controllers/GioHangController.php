@@ -3,7 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\SanPham;
-
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Http\Request;
 use App\Models\DonHang;
 use App\Models\ChiTietDonHang;
@@ -107,6 +107,7 @@ class GioHangController extends Controller
 
         $donHang = DB::transaction(function () use ($duLieu, $gioHang) {
             $donHang = new DonHang();
+            $donHang->user_id = Auth::id();
             $donHang->ho_ten = $duLieu['ho_ten'];
             $donHang->dien_thoai = $duLieu['dien_thoai'];
             $donHang->dia_chi = $duLieu['dia_chi'];
@@ -145,9 +146,13 @@ class GioHangController extends Controller
 
             return $donHang;
         });
-        $danhSachId = (array) $request->session()->get('don_hang_ids', []);
-        $danhSachId[] = $donHang->id;
-        $request->session()->put('don_hang_ids', $danhSachId);
+        if (Auth::guest()) {
+            $danhSachId = (array) $request->session()->get('don_hang_ids', []);
+            $danhSachId[] = $donHang->id;
+
+            $request->session()->put('don_hang_ids', $danhSachId);
+        }
+
         $request->session()->forget('gio_hang');
 
         return redirect('/gio-hang')->with(
@@ -157,9 +162,18 @@ class GioHangController extends Controller
     }
     public function lichSu()
     {
-        $danhSachId = (array) session()->get('don_hang_ids', []);
+        $query = DonHang::query();
 
-        $danhSachDonHang = DonHang::whereIn('id', $danhSachId)
+        if (Auth::check()) {
+            $query->where('user_id', Auth::id());
+        } else {
+            $danhSachId = (array) session()->get('don_hang_ids', []);
+
+            $query->whereNull('user_id')
+                ->whereIn('id', $danhSachId);
+        }
+
+        $danhSachDonHang = $query
             ->orderBy('id', 'desc')
             ->get();
 
@@ -169,9 +183,18 @@ class GioHangController extends Controller
     }
     public function chiTietDonHang($id)
     {
-        $danhSachId = (array) session()->get('don_hang_ids', []);
+        $query = DonHang::query();
 
-        $donHang = DonHang::whereIn('id', $danhSachId)
+        if (Auth::check()) {
+            $query->where('user_id', Auth::id());
+        } else {
+            $danhSachId = (array) session()->get('don_hang_ids', []);
+
+            $query->whereNull('user_id')
+                ->whereIn('id', $danhSachId);
+        }
+
+        $donHang = $query
             ->with('chiTiet.sanPham')
             ->findOrFail($id);
 

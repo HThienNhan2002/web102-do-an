@@ -1,4 +1,10 @@
 <h1>Chi tiết đơn hàng #{{ $donHang->id }}</h1>
+<p>
+    Trạng thái:
+    <strong>
+        {{ \App\Support\TrangThaiDonHang::ten($donHang->trang_thai) }}
+    </strong>
+</p>
 
 <p>Người nhận: {{ $donHang->ho_ten }}</p>
 <p>Số điện thoại: {{ $donHang->dien_thoai }}</p>

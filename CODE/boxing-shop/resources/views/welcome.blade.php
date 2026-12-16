@@ -53,6 +53,32 @@
             <main class="flex max-w-[335px] w-full flex-col-reverse lg:max-w-4xl lg:flex-row">
                 <div class="text-[13px] leading-[20px] flex-1 p-6 pb-6 lg:p-20 lg:pb-10 bg-white dark:bg-[#161615] dark:text-[#EDEDEC] shadow-[inset_0px_0px_0px_1px_rgba(26,26,0,0.16)] dark:shadow-[inset_0px_0px_0px_1px_#fffaed2d] rounded-bl-lg rounded-br-lg lg:rounded-tl-lg lg:rounded-br-none">
                     <h1 class="mb-1 font-medium">{{$tenCuaHang}}</h1>
+                    @if (session('thong_bao'))
+                        <p style="color: green;">
+                            {{ session('thong_bao') }}
+                        </p>
+                    @endif
+
+                    @auth
+                        <p>Xin chào, {{ auth()->user()->name }}</p>
+                        @if (Auth::user()->is_admin)
+                            <p>
+                                <a href="{{ route('admin.index') }}">
+                                    Trang quản trị
+                                </a>
+                            </p>
+                        @endif
+                        <form method="POST" action="{{ route('dang-xuat') }}">
+                            @csrf
+                            <button type="submit">Đăng xuất</button>
+                        </form>
+                    @endauth
+
+                    @guest
+                        <a href="{{ route('login') }}">Đăng nhập</a>
+                        |
+                        <a href="{{ route('dang-ky') }}">Đăng ký</a>
+                    @endguest
                     <p><a href="{{ url('/gio-hang') }}">Xem giỏ hàng</a></p>
                     <p>
                         <a href="{{ route('don-hang.lich-su') }}">
@@ -86,6 +112,12 @@
                     @else
                         @forelse ($danhSachSanPham as $sanPham)
                         <article class="mb-4 border p-6">
+                        @if ($sanPham->hinh_anh)
+                            <img src="{{ asset('storage/' . $sanPham->hinh_anh) }}"
+                                alt="{{ $sanPham->ten }}"
+                                width="200"
+                                style="object-fit: contain;">
+                        @endif
                         <h2 class="mb-1 font-medium">{{ $sanPham['ten'] }}</h2>
                         <p class="mb-1 text-[#706f6c] dark:text-[#A1A09A]">Giá: {{number_format($sanPham['gia'], 0, ',', '.')}} đồng</p>
                         {{-- <p class="mb-1 text-[#706f6c] dark:text-[#A1A09A]">Số lượng: {{$sanPham['soluong']}}</p>

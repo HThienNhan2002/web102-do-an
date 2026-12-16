@@ -1,0 +1,72 @@
+@extends('admin.don-hang.layout')
+@section('tieu_de', 'Chi tiết đơn hàng #'.$donHang->id)
+
+@section('noi_dung')
+    <a href="{{ route('admin.don-hang.index') }}">← Danh sách đơn hàng</a>
+    <div class="hang">
+        <h1>Đơn hàng #{{ $donHang->id }}</h1>
+        <span class="nhan {{ $donHang->trang_thai }}">{{ $tenTrangThai[$donHang->trang_thai] ?? 'Chưa xác định' }}</span>
+    </div>
+
+    <section>
+        <h2>Thông tin người nhận</h2>
+        <p><strong>{{ $donHang->ho_ten }}</strong> · {{ $donHang->dien_thoai }}</p>
+        <p>{{ $donHang->dia_chi }}</p>
+    </section>
+
+    <div class="bang">
+        <table class="chi-tiet" aria-label="Sản phẩm trong đơn hàng">
+            <thead>
+                <tr>
+                    <th>Sản phẩm</th>
+                    <th class="so">Số đôi</th>
+                    <th class="so">Đơn giá</th>
+                    <th class="so">Thành tiền</th>
+                </tr>
+            </thead>
+            <tbody>
+                @forelse ($donHang->chiTiet as $dong)
+                    <tr>
+                        <td>{{ $dong->sanPham?->ten ?? 'Sản phẩm #'.$dong->san_pham_id }}</td>
+                        <td class="so">{{ $dong->so_luong }}</td>
+                        <td class="so">{{ number_format($dong->don_gia, 0, ',', '.') }} đ</td>
+                        <td class="so">{{ number_format($dong->so_luong * $dong->don_gia, 0, ',', '.') }} đ</td>
+                    </tr>
+                @empty
+                    <tr><td colspan="4">Đơn này chưa có sản phẩm.</td></tr>
+                @endforelse
+            </tbody>
+            <tfoot>
+                <tr>
+                    <th colspan="3" scope="row">Tổng tiền</th>
+                    <td class="so"><strong>{{ number_format($donHang->tong_tien, 0, ',', '.') }} đ</strong></td>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+
+    @if (count($tiepTheo) > 0)
+        <section>
+            <h2>Cập nhật trạng thái</h2>
+            <form method="POST" action="{{ route('admin.don-hang.cap-nhat', $donHang->id) }}"
+                  onsubmit="return this.elements.trang_thai.value !== 'da_huy' || confirm('Hủy đơn và hoàn hàng vào kho?');">
+                @csrf
+                @method('PATCH')
+                <input type="hidden" name="trang_thai_cu" value="{{ $donHang->trang_thai }}">
+                <label for="trang-thai">Trạng thái mới</label>
+                <select id="trang-thai" name="trang_thai" required>
+                    <option value="">Chọn trạng thái</option>
+                    @foreach ($tiepTheo as $ma)
+                        <option value="{{ $ma }}">{{ $tenTrangThai[$ma] }}</option>
+                    @endforeach
+                </select>
+                <button type="submit">Cập nhật</button>
+            </form>
+            @if (in_array('da_huy', $tiepTheo, true))
+                <p class="nho">Khi hủy đơn, hệ thống hoàn lại số lượng từng sản phẩm vào kho. Đơn đã hủy sẽ được khóa.</p>
+            @endif
+        </section>
+    @else
+        <p class="nho">Đơn này không còn trạng thái nào để chuyển tiếp.</p>
+    @endif
+@endsection

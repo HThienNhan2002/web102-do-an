@@ -1,0 +1,36 @@
+<h1>Trang quản trị Boxing Shop</h1>
+
+<p>Xin chào, {{ Auth::user()->name }}</p>
+<p>
+    <a href="{{ route('admin.san-pham.index') }}">
+        Quản lý sản phẩm
+    </a>
+</p>
+<p>
+    <a href="{{ route('admin.don-hang.index') }}">
+        Quản lý đơn hàng
+    </a>
+</p>
+<hr>
+
+<h2>Thống kê tổng quan</h2>
+
+<p>Tổng số mẫu sản phẩm: {{ $tongSanPham }}</p>
+
+<p>Tổng số đơn hàng: {{ $tongDonHang }}</p>
+
+<p>Tổng tài khoản khách hàng: {{ $tongKhachHang }}</p>
+
+<p>
+    Tổng giá trị đơn hàng:
+    {{ number_format($tongGiaTriDon, 0, ',', '.') }} đồng
+</p>
+
+<hr>
+
+<a href="/">Quay lại cửa hàng</a>
+
+<form method="POST" action="{{ route('dang-xuat') }}">
+    @csrf
+    <button type="submit">Đăng xuất</button>
+</form>

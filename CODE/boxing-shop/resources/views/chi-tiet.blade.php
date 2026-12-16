@@ -1,5 +1,11 @@
 <h1>Chi tiết sản phẩm</h1>
 <h2>{{ $sanPham['ten'] }}</h2>
+@if ($sanPham->hinh_anh)
+    <img src="{{ asset('storage/' . $sanPham->hinh_anh) }}"
+         alt="{{ $sanPham->ten }}"
+         width="300"
+         style="object-fit: contain;">
+@endif
 <p>Giá: {{ number_format($sanPham['gia'], 0, ',', '.') }} đồng</p>
 <p>Màu: {{ $sanPham['mau'] }}</p>
 
