@@ -86,7 +86,7 @@ class GioHangController extends Controller
             'danhSachSanPham' => $danhSachSanPham,
         ]);
     }
-        public function datHang(Request $request)
+    public function datHang(Request $request)
     {
         $duLieu = $request->validate([
             'ho_ten' => ['required', 'string', 'max:100'],
@@ -98,7 +98,7 @@ class GioHangController extends Controller
             'dien_thoai.regex' => 'Vui lòng nhập đúng 10 chữ số.',
             'dia_chi.required' => 'Vui lòng nhập địa chỉ nhận hàng.',
         ]);
-
+        $danhSachId = $request->session()->get('don_hang_ids', []);
         $gioHang = $request->session()->get('gio_hang', []);
 
         if (empty($gioHang)) {
@@ -145,12 +145,38 @@ class GioHangController extends Controller
 
             return $donHang;
         });
-
+        $danhSachId = (array) $request->session()->get('don_hang_ids', []);
+        $danhSachId[] = $donHang->id;
+        $request->session()->put('don_hang_ids', $danhSachId);
         $request->session()->forget('gio_hang');
 
         return redirect('/gio-hang')->with(
             'thong_bao',
             "Đặt hàng thành công. Mã đơn của bạn là #{$donHang->id}."
         );
+    }
+    public function lichSu()
+    {
+        $danhSachId = (array) session()->get('don_hang_ids', []);
+
+        $danhSachDonHang = DonHang::whereIn('id', $danhSachId)
+            ->orderBy('id', 'desc')
+            ->get();
+
+        return view('lich-su-don-hang', [
+            'danhSachDonHang' => $danhSachDonHang
+        ]);
+    }
+    public function chiTietDonHang($id)
+    {
+        $danhSachId = (array) session()->get('don_hang_ids', []);
+
+        $donHang = DonHang::whereIn('id', $danhSachId)
+            ->with('chiTiet.sanPham')
+            ->findOrFail($id);
+
+        return view('chi-tiet-don-hang', [
+            'donHang' => $donHang
+        ]);
     }
 }

@@ -16,6 +16,10 @@ Route::get('/dat-hang', [GioHangController::class, 'xacNhan'])->name('dat-hang.x
 Route::post('/dat-hang', [GioHangController::class, 'datHang'])
     ->name('dat-hang.luu')
     ->block();
+Route::get('/lich-su-don-hang', [GioHangController::class, 'lichSu'])
+    ->name('don-hang.lich-su');
+Route::get('/lich-su-don-hang/{id}', [GioHangController::class, 'chiTietDonHang'])
+    ->name('don-hang.chi-tiet');
 // Route::get('/gang-tay-{oz}-oz', function ($oz) {
 //     foreach (config('san_pham') as $sanPham) {
 //         if ($sanPham['oz'] === (int) $oz) {
