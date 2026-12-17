@@ -11,6 +11,11 @@
         Quản lý đơn hàng
     </a>
 </p>
+<p>
+    <a href="{{ route('admin.thong-ke.index') }}">
+        Thống kê doanh thu
+    </a>
+</p>
 <hr>
 
 <h2>Thống kê tổng quan</h2>

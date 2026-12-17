@@ -71,7 +71,10 @@ class AdminDonHangController extends Controller
             // So sánh và ghi cùng lúc. Form cũ hoặc gửi hai lần sẽ không khớp.
             $soDong = DonHang::whereKey($donHang->id)
                 ->where('trang_thai', $cu)
-                ->update(['trang_thai' => $moi]);
+                ->update([
+                    'trang_thai' => $moi,
+                    'hoan_thanh_luc' => $moi === 'hoan_thanh' ? now() : null,
+                ]);
 
             if ($soDong !== 1) {
                 throw ValidationException::withMessages([
