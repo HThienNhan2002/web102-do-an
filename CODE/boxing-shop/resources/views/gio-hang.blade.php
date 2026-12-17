@@ -1,47 +1,113 @@
-<h1>Giỏ hàng</h1>
-@if (session('thong_bao'))
-    <p>{{ session('thong_bao') }}</p>
-@endif
-@error('so_luong')
-    <p>{{ $message }}</p>
-@enderror
-@php
-    $tongTien = 0;
-@endphp
+@extends('cua-hang.khung')
+@section('tieu_de', 'Giỏ hàng')
 
-@forelse ($danhSachSanPham as $sanPham)
+@section('noi_dung')
     @php
-        $soLuong = $gioHang[$sanPham->id];
-        $thanhTien = $sanPham->gia * $soLuong;
-        $tongTien += $thanhTien;
+        $cacMau = collect($danhSachSanPham);
+        $soDoiTheoMau = $gioHang ?? (array) session('gio_hang', []);
+        $tongDoi = 0;
+        $tongTien = 0;
+        $duHang = true;
     @endphp
+    <div class="khung mh">
+        @include('cua-hang.dau-mua-hang')
+        <h1>Giỏ hàng</h1>
 
-    <p>
-        {{ $sanPham->ten }} — {{ $soLuong }} đôi ×
-        {{ number_format($sanPham->gia, 0, ',', '.') }} đồng =
-        {{ number_format($thanhTien, 0, ',', '.') }} đồng
-    </p>
-    <form method="POST" action="{{ route('gio-hang.cap-nhat', ['id' => $sanPham->id]) }}">
-        @csrf
-        @method('PATCH')
+        @if ($cacMau->isEmpty())
+            <section class="mh-gio-trong">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M4 7h16l1 14H3L4 7Z"/><path d="M8.5 9V6a3.5 3.5 0 0 1 7 0v3"/>
+                </svg>
+                <h2>Giỏ hàng trống</h2>
+                <p>Chọn một mẫu găng tay để bắt đầu.</p>
+                <a class="nut nut-do" href="{{ url('/') }}#san-pham">Chọn găng tay
+                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
+                </a>
+            </section>
+        @else
+            <div class="mh-gio" data-gio>
+                <section class="mh-cac-mau" aria-label="Sản phẩm trong giỏ">
+                    @foreach ($cacMau as $sanPham)
+                        @php
+                            $soDoi = (int) ($soDoiTheoMau[$sanPham->id] ?? 0);
+                            $thanhTien = $sanPham->gia * $soDoi;
+                            $tongDoi += $soDoi;
+                            $tongTien += $thanhTien;
+                            $conDu = $soDoi > 0 && $soDoi <= $sanPham->tonkho;
+                            $duHang = $duHang && $conDu;
+                            $chiTiet = url('/gang-tay-'.$sanPham->oz.'-oz');
+                        @endphp
+                        <article class="mh-dong" data-dong>
+                            <a class="hinh mh-anh-nho" href="{{ $chiTiet }}" aria-label="Xem {{ $sanPham->ten }}">
+                                @if ($sanPham->hinh_anh)
+                                    <img src="{{ asset('storage/'.$sanPham->hinh_anh) }}" alt="{{ $sanPham->ten }}">
+                                @else
+                                    <span class="chua-co-anh">Chưa có ảnh</span>
+                                @endif
+                            </a>
+                            <div class="mh-mau">
+                                <h2><a href="{{ $chiTiet }}">{{ $sanPham->ten }}</a></h2>
+                                <p>{{ $sanPham->mau }} <span aria-hidden="true">·</span> {{ $sanPham->oz }} oz</p>
+                                <p>{{ number_format($sanPham->gia, 0, ',', '.') }} đ / đôi</p>
+                                @if ($sanPham->tonkho < 1)
+                                    <p class="mh-canh-bao">Hết hàng. Hãy xóa mẫu này để tiếp tục.</p>
+                                @elseif (!$conDu)
+                                    <p class="mh-canh-bao">Chỉ còn {{ $sanPham->tonkho }} đôi. Hãy cập nhật số lượng.</p>
+                                @endif
+                            </div>
+                            <div class="mh-tien-dong">
+                                <span class="an">Thành tiền</span>
+                                <strong>{{ number_format($thanhTien, 0, ',', '.') }} đ</strong>
+                                <span>{{ $soDoi }} đôi</span>
+                            </div>
+                            @if ($sanPham->tonkho > 0)
+                                <form method="POST" action="{{ route('gio-hang.cap-nhat', ['id' => $sanPham->id]) }}"
+                                      class="mh-sua" data-sua>
+                                    @csrf
+                                    @method('PATCH')
+                                    @include('cua-hang.so-luong', ['giaTri' => $soDoi, 'toiDa' => $sanPham->tonkho])
+                                    <button class="mh-nut-sua" type="submit" aria-label="Cập nhật số đôi {{ $sanPham->ten }}">Cập nhật</button>
+                                    <div class="mh-hoan" data-hoan hidden>
+                                        <span>Số đôi chưa lưu.</span>
+                                        <button type="button">Hoàn tác</button>
+                                    </div>
+                                </form>
+                            @endif
+                            <form method="POST" action="{{ route('gio-hang.xoa', ['id' => $sanPham->id]) }}" class="mh-xoa">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit" aria-label="Xóa {{ $sanPham->ten }} khỏi giỏ">
+                                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                                        <path d="M3 6h18M9 6V3h6v3m-10 0 1 15h12l1-15M10 10v7m4-7v7"/>
+                                    </svg>Xóa
+                                </button>
+                            </form>
+                        </article>
+                    @endforeach
+                </section>
 
-        <label>
-            Số đôi
-            <input type="number" name="so_luong" value="{{ $soLuong }}"
-                min="1" max="{{ $sanPham->tonkho }}" required>
-        </label>
-        <button type="submit">Cập nhật</button>
-    </form>
-    <form method="POST" action="{{ route('gio-hang.xoa', ['id' => $sanPham->id]) }}">
-        @csrf
-        @method('DELETE')
-        <button type="submit">Xóa khỏi giỏ</button>
-    </form>
-@empty
-    <p>Giỏ hàng trống.</p>
-@endforelse
-<p><strong>Tổng tiền: {{ number_format($tongTien, 0, ',', '.') }} đồng</strong></p>
-@if ($danhSachSanPham->isNotEmpty())
-    <p><a href="{{ route('dat-hang.xac-nhan') }}">Tiến hành đặt hàng</a></p>
-@endif
-<a href="/">Tiếp tục mua hàng</a>
+                <aside class="mh-tom-tat">
+                    <h2>Tóm tắt giỏ hàng</h2>
+                    <dl>
+                        <div class="mh-hang"><dt>Số mẫu</dt><dd>{{ $cacMau->count() }}</dd></div>
+                        <div class="mh-hang"><dt>Số lượng</dt><dd>{{ $tongDoi }} đôi</dd></div>
+                        <div class="mh-hang mh-tong"><dt>Tổng tiền</dt><dd>{{ number_format($tongTien, 0, ',', '.') }} đ</dd></div>
+                    </dl>
+                    <p role="status" class="mh-nhac" data-chua-luu hidden>Chọn “Cập nhật” ở mẫu vừa sửa để lưu số đôi và tính lại tổng tiền.</p>
+                    @if ($duHang)
+                        <a class="nut nut-do" href="{{ url('/dat-hang') }}" data-dat-hang>
+                            Tiến hành đặt hàng
+                            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
+                        </a>
+                    @else
+                        <p class="mh-canh-bao" role="alert">Kiểm tra lại các mẫu không đủ hàng trước khi đặt.</p>
+                    @endif
+                    <a href="{{ url('/') }}#san-pham" class="mh-mua-tiep">
+                        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg>
+                        Tiếp tục mua hàng
+                    </a>
+                </aside>
+            </div>
+        @endif
+    </div>
+@endsection

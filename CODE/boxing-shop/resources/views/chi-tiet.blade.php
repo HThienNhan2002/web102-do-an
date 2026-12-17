@@ -1,51 +1,101 @@
-<h1>Chi tiết sản phẩm</h1>
-<h2>{{ $sanPham['ten'] }}</h2>
-@if ($sanPham->hinh_anh)
-    <img src="{{ asset('storage/' . $sanPham->hinh_anh) }}"
-         alt="{{ $sanPham->ten }}"
-         width="300"
-         style="object-fit: contain;">
-@endif
-<p>Giá: {{ number_format($sanPham['gia'], 0, ',', '.') }} đồng</p>
-<p>Màu: {{ $sanPham['mau'] }}</p>
+@extends('cua-hang.khung')
+@section('tieu_de'){{ $sanPham->ten }}@endsection
 
-@if ($sanPham['tonkho'] > 0)
-    <p>Còn {{ $sanPham['tonkho'] }} đôi trong kho</p>
-    <form method="GET">
-        <label for="so-luong">Số đôi muốn mua:</label>
-        <input type="number" id="so-luong" name="so_luong"
-           min="1" max="{{ $sanPham['tonkho'] }}"
-           value="{{ old('so_luong', request('so_luong', 1)) }}" required>
+@section('noi_dung')
+    @php
+        $gioHienTai = (array) session('gio_hang', []);
+        $daCo = (int) ($gioHienTai[$sanPham->id] ?? 0);
+        $conThem = max(0, (int) $sanPham->tonkho - $daCo);
+        $soDoi = filter_var(old('so_luong', request('so_luong', 1)), FILTER_VALIDATE_INT);
+        $soLuongSai = $soDoi === false || $soDoi < 1 || $soDoi > $conThem;
+        if ($soLuongSai) {
+            $soDoi = 1;
+        }
+    @endphp
 
-        <button type="submit">Tính thành tiền</button>
-        <button type="submit"
-        formmethod="POST"
-        formaction="{{ route('gio-hang.them', ['id' => $sanPham->id]) }}"
-        name="_token"
-        value="{{ csrf_token() }}">
-            Thêm vào giỏ
-        </button>
-    </form>
-    @error('so_luong')
-        <p style="color: red;">{{ $message }}</p>
-    @enderror
-    @if (request()->has('so_luong'))
-        @php
-            $soLuong = filter_var(request('so_luong'), FILTER_VALIDATE_INT);
-        @endphp
+    <div class="khung mh">
+        @include('cua-hang.dau-mua-hang', ['tenMau' => $sanPham->ten])
 
-        @if ($soLuong !== false && $soLuong >= 1 && $soLuong <= $sanPham['tonkho'])
-            <p>Thành tiền: {{ number_format($soLuong * $sanPham['gia'], 0, ',', '.') }} đồng</p>
-            @if ($soLuong==$sanPham['tonkho'])
-                <p>Bạn đã chọn hết số đôi trong kho</p>
-            @else
-                <p>Số lượng còn lại {{$sanPham['tonkho'] - $soLuong}} đôi </p>
-            @endif
-        @else
-            <p>Vui lòng nhập số đôi từ 1 đến {{ $sanPham['tonkho'] }}.</p>
-        @endif
-    @endif
-@else
-    <p>Hết hàng</p>
-@endif
-<a href="/">← Quay lại danh sách sản phẩm</a>
+        <article class="mh-chi-tiet">
+            <div class="hinh mh-anh-lon">
+                @if ($sanPham->hinh_anh)
+                    <img src="{{ asset('storage/'.$sanPham->hinh_anh) }}" alt="{{ $sanPham->ten }}" fetchpriority="high">
+                @else
+                    <span class="chua-co-anh">Chưa có ảnh</span>
+                @endif
+            </div>
+
+            <div class="mh-thong-tin">
+                <p class="chu-nho">Chi tiết sản phẩm</p>
+                <h1>{{ $sanPham->ten }}</h1>
+                <div class="mh-gia">
+                    <strong>{{ number_format($sanPham->gia, 0, ',', '.') }} đ</strong>
+                    <span>/ đôi</span>
+                </div>
+                <dl class="mh-thuoc-tinh">
+                    <div><dt>Màu sắc</dt><dd>{{ $sanPham->mau }}</dd></div>
+                    <div><dt>Trọng lượng</dt><dd>{{ $sanPham->oz }} oz</dd></div>
+                    <div>
+                        <dt>Tình trạng</dt>
+                        <dd>
+                            @if ($sanPham->tonkho > 0)
+                                <span class="ton">Còn {{ $sanPham->tonkho }} đôi</span>
+                            @else
+                                <span class="tam-het">Hết hàng</span>
+                            @endif
+                        </dd>
+                    </div>
+                </dl>
+
+                @if ($daCo > 0)
+                    <p class="mh-goi-y">Trong giỏ đã có {{ $daCo }} đôi mẫu này.</p>
+                @endif
+                @if ($conThem > 0)
+                    @if ($soLuongSai && !$errors->any())
+                        <p class="loi" role="alert">Chọn từ 1 đến {{ $conThem }} đôi. Số lượng đã đặt lại về 1.</p>
+                    @endif
+                    <form method="GET" action="{{ url()->current() }}" data-tinh-tien data-don-gia="{{ $sanPham->gia }}">
+                        <div class="mh-hang">
+                            <label for="so-luong-{{ $sanPham->id }}">Số đôi muốn mua</label>
+                            @include('cua-hang.so-luong', ['giaTri' => $soDoi, 'toiDa' => $conThem])
+                        </div>
+                        <div class="mh-hang mh-thanh-tien">
+                            <span>Thành tiền</span>
+                            <output for="so-luong-{{ $sanPham->id }}" aria-live="polite" data-thanh-tien>{{ number_format($sanPham->gia * $soDoi, 0, ',', '.') }} đ</output>
+                        </div>
+                        <button type="submit" class="nut nut-den mh-tinh" data-nut-tinh>Tính thành tiền</button>
+                        {{-- Chỉ nút POST gửi mã CSRF. Nút tính tiền dùng GET. --}}
+                        <button type="submit" class="nut nut-do mh-them" formmethod="POST"
+                                formaction="{{ route('gio-hang.them', ['id' => $sanPham->id]) }}"
+                                name="_token" value="{{ csrf_token() }}" data-them-gio>
+                            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M4 7h16l1 14H3L4 7Z"/><path d="M8.5 9V6a3.5 3.5 0 0 1 7 0v3M9 14.5h6m-3-3v6"/>
+                            </svg>
+                            Thêm vào giỏ
+                        </button>
+                    </form>
+                @else
+                    <p class="mh-het">
+                        @if ($sanPham->tonkho < 1)
+                            Mẫu này đã hết hàng. Bạn có thể chọn mẫu khác.
+                        @elseif ($daCo > $sanPham->tonkho)
+                            Số đôi trong giỏ vượt tồn kho. Hãy giảm số lượng trong giỏ hàng.
+                        @else
+                            Bạn đã thêm hết số đôi còn trong kho.
+                        @endif
+                    </p>
+                @endif
+
+                <div class="mh-lien-ket">
+                    <a href="{{ url('/') }}#san-pham">
+                        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg>
+                        Xem mẫu khác
+                    </a>
+                    <a href="{{ url('/gio-hang') }}">Xem giỏ hàng
+                        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
+                    </a>
+                </div>
+            </div>
+        </article>
+    </div>
+@endsection

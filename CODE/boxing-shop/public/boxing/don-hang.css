@@ -1,0 +1,151 @@
+/* Dùng phông chữ, màu và thanh điều hướng của cua-hang.css. */
+.dh { padding-block:25px 68px; overflow-wrap:anywhere }
+.dh h1 { margin:0 0 32px; font-size:clamp(48px,4.9vw,72px); line-height:1.1; letter-spacing:-.02em }
+.dh h2 { font-size:clamp(29px,2.5vw,36px); line-height:1.15 }
+.dh a:not(.nut):hover { color:var(--do) }
+.dh a:not(.nut), .dh-hang, .dh-duong-dan, .dh-duong-dan span { display:flex; align-items:center }
+.dh-hang { flex-wrap:wrap; justify-content:space-between; gap:10px 18px }
+.dh-duong-dan { flex-wrap:wrap; gap:4px 12px; margin-bottom:32px; color:var(--xam); font-size:13px }
+.dh-duong-dan a { padding:6px 0 }
+.dh-duong-dan span { color:var(--den) }
+.dh-duong-dan > :not(:first-child)::before { content:""; margin-right:14px; width:6px; height:6px;
+    border-top:1.5px solid #92969b; border-right:1.5px solid #92969b; transform:rotate(45deg); flex:none }
+.dh .nut { min-height:52px; font-size:15px; gap:14px }
+.dh-phu { color:var(--xam); font-size:14px }
+.dh-loi { color:#a12020; font-size:14px }
+.dh-tiep, .dh-quay-lai, .dh-sua, .dh-phan-trang a { min-height:44px; width:fit-content; font-weight:700; font-size:14px }
+.dh-tiep { margin-top:22px }
+.dh-quay-lai { margin:10px auto -8px }
+.dh-sua { text-decoration:underline; text-underline-offset:4px }
+
+/* Biểu mẫu và tóm tắt đơn */
+.dh-luoi { display:grid; grid-template-columns:minmax(0,1fr) minmax(380px,.94fr);
+    align-items:start; gap:clamp(36px,6.2vw,96px) }
+.dh-luoi > section:not(.dh-hop) { padding-top:6px }
+.dh-truong { margin-top:22px }
+.dh-truong label { display:block; font-size:14px; font-weight:700; margin-bottom:8px }
+.dh-truong input, .dh-truong textarea { display:block; border:1px solid #cfd1d5; padding:12px 14px;
+    border-radius:9px; font:inherit; color:inherit; background:white; width:100%; min-height:49px }
+.dh-truong textarea { resize:vertical; min-height:100px }
+.dh-truong [aria-invalid="true"] { border-color:#b62020 }
+.dh-truong :is(input,textarea):focus { outline:3px solid #15161812; border-color:var(--den) }
+.dh-truong p { margin-top:6px; font-size:13px }
+.dh-hop { padding:clamp(22px,2.4vw,34px); background:#f4f5f6; border-radius:15px }
+.dh-dong { display:grid; grid-template-columns:84px minmax(0,1fr) auto; align-items:center; gap:15px;
+    border-bottom:1px solid #0002; padding-block:19px }
+.dh-anh { width:100%; aspect-ratio:1; border-radius:10px; text-align:center }
+.dh-hop .dh-anh { background:white }
+.dh-anh img { padding:8% }
+.dh-anh .chua-co-anh { font-size:11px; padding:5px }
+.dh-mo-ta strong, .dh-thanh-tien { font-size:15px; letter-spacing:-.25px; line-height:1.35 }
+.dh-mo-ta p { font-size:13px; margin:4px 0 0; color:var(--xam) }
+.dh-mo-ta .dh-loi { color:#a12020; font-weight:700 }
+.dh-thanh-tien { text-align:right; font-variant-numeric:tabular-nums }
+.dh-tong { margin-top:21px; font-size:16px; font-weight:700 }
+.dh-tong small { font-size:14px; font-weight:400; color:var(--xam) }
+.dh-tong strong { font-size:clamp(22px,2vw,28px); letter-spacing:-.65px }
+.dh-gui { width:100%; margin-top:20px }
+
+/* Danh sách đơn và trạng thái */
+.dh-khach { margin:-15px 0 24px }
+.dh-bang { border-collapse:separate; border-spacing:0; width:100%; text-align:left; font-size:14px }
+.dh-bang :is(td,th) { padding:15px 16px; border-bottom:1px solid var(--vien) }
+.dh-bang thead th { background:#f4f5f6; border:0; font-size:13px }
+.dh-bang thead th:first-child { border-radius:10px 0 0 10px }
+.dh-bang thead th:last-child { border-radius:0 10px 10px 0 }
+.dh-bang tbody tr:hover { background:#fafafa }
+.dh-bang .dh-ten { max-width:22ch }
+.dh-nhan-cot { display:none }
+.dh-so, .dh-mo { text-align:right; font-variant-numeric:tabular-nums }
+.dh-ngay, .dh-so, .dh-mo, .dh-ma { white-space:nowrap }
+.dh-ngay { color:var(--xam) }
+.dh-nhan { display:inline-flex; align-items:center; gap:7px; padding:5px 11px; border-radius:6px; white-space:nowrap;
+    font-size:13px; font-weight:700; color:#43484f; background:#eef0f2 }
+.dh-nhan::before { content:""; width:6px; height:6px; border-radius:50%; background:currentColor; flex:none }
+.dh-cho_xac_nhan { color:#805008; background:#fff1cd }
+.dh-da_xac_nhan { color:#184d92; background:#e7f0ff }
+.dh-dang_giao { color:#553b9a; background:#efebff }
+.dh-hoan_thanh { color:#156245; background:#dcf5e9 }
+.dh-da_huy { color:#9a2421; background:#ffe8e5 }
+.dh-mo a { gap:6px; min-height:44px; font-weight:700; justify-content:flex-end }
+.dh-mo .icon { width:15px; height:15px }
+.dh-phan-trang { margin:16px 0; font-size:14px }
+.dh-trong { text-align:center; padding:58px 16px; background:#f5f6f7; border-radius:14px }
+.dh-trong > .icon { color:var(--do); width:48px; height:48px; stroke-width:1.4; margin:0 auto 20px }
+.dh-trong p { margin:10px 0 24px; color:var(--xam) }
+
+/* Chi tiết đơn và các bước giao hàng */
+.dh-tieu-de h1 { margin:0 }
+.dh-ngay-dat { margin-top:9px }
+.dh-tien-do { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); padding:24px 0;
+    list-style:none; margin:26px 0 32px; border-block:1px solid var(--vien) }
+.dh-tien-do li { text-align:center; font-size:14px; font-weight:700; position:relative; color:var(--xam) }
+.dh-tien-do li + li::before { content:""; height:2px; background:var(--vien); position:absolute;
+    width:calc(100% - 50px); top:17px; right:calc(50% + 25px) }
+.dh-moc { width:36px; height:36px; border:1px solid var(--vien); border-radius:50%; display:grid; place-items:center;
+    margin:0 auto 9px; background:#f4f5f6; font-size:13px }
+.dh-moc .icon { width:18px; height:18px; stroke-width:2.5 }
+.dh-tien-do .dh-da-den { color:var(--den) }
+.dh-da-den .dh-moc { color:white; background:var(--den); border-color:var(--den) }
+.dh-tien-do li + li.dh-da-den::before { background:var(--den) }
+.dh-tien-do [aria-current] .dh-moc { background:var(--do); border-color:var(--do) }
+.dh-da-huy { padding:15px 18px; margin:22px 0 28px; background:#fff1ef; color:#932623; border-radius:9px }
+.dh-chi-tiet { grid-template-columns:minmax(0,1.25fr) minmax(315px,.8fr); margin-top:28px }
+.dh-nhan-hang dl, .dh-nhan-hang dd { margin:0 }
+.dh-nhan-hang dl div { margin-top:19px }
+.dh-nhan-hang dt { margin-bottom:4px; font-size:13px; color:var(--xam) }
+.dh-nhan-hang dd { font-weight:700 }
+.dh-nhan-hang div:last-child dd { font-weight:400; white-space:pre-line }
+
+@media (max-width:1100px) {
+    .dh-bang :is(td,th) { padding:10px }
+    .dh-dong { grid-template-columns:68px minmax(0,1fr) auto; column-gap:12px }
+    .dh-luoi { column-gap:34px }
+}
+@media (max-width:950px) {
+    .dh-luoi { grid-template-columns:minmax(0,1fr); gap:28px }
+    .dh-dong { grid-template-columns:84px minmax(0,1fr) auto }
+    .dh-bang, .dh-bang tbody { display:block }
+    .dh-bang thead { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%) }
+    .dh-bang :is(td,th) { padding:0; border:0 }
+    .dh-bang tbody tr { display:grid; align-items:center; grid-template-columns:minmax(0,1fr) auto;
+        grid-template-areas:"ma trangthai" "ngay ngay" "ten ten" "tien mo"; gap:7px 10px; border:1px solid var(--vien);
+        margin-bottom:15px; border-radius:12px; padding:16px 18px 10px }
+    .dh-bang tbody tr:hover { background:white }
+    .dh-ma { grid-area:ma; font-size:19px }
+    .dh-ngay { grid-area:ngay; font-size:13px }
+    .dh-bang .dh-ten { grid-area:ten; max-width:none; padding:5px 0 14px; border-bottom:1px solid var(--vien) }
+    .dh-trang-thai { grid-area:trangthai; text-align:right }
+    .dh-so { grid-area:tien; text-align:left; font-size:17px; white-space:normal }
+    .dh-mo { grid-area:mo }
+    .dh-nhan-cot { display:inline; margin-right:10px; color:var(--xam); font-size:13px }
+}
+@media (max-width:600px) {
+    .dh { padding-block:14px 36px }
+    .dh-duong-dan { font-size:12px; gap:3px 8px; margin-bottom:17px }
+    .dh-duong-dan > :not(:first-child)::before { width:5px; height:5px; margin-right:10px }
+    .dh h1 { font-size:clamp(37px,9.8vw,50px); margin-bottom:18px }
+    .dh h2 { font-size:28px }
+    .dh-truong { margin-top:16px }
+    .dh-truong input, .dh-truong textarea { font-size:16px }
+    .dh-truong textarea::placeholder { font-size:14px }
+    .dh-hop { padding:15px 16px 20px }
+    .dh-nhan-hang { padding-top:20px }
+    .dh-dong { grid-template-columns:68px minmax(0,1fr); gap:3px 12px; padding-block:15px }
+    .dh-anh { grid-row:1/3 }
+    .dh-thanh-tien { grid-column:2; text-align:left }
+    .dh-tong { margin-top:16px; gap:6px }
+    .dh-tong small { font-size:13px }
+    .dh-tieu-de h1 { margin:0 }
+    .dh-phu { font-size:13px }
+    .dh-khach { margin:-4px 0 20px }
+    .dh-tien-do { padding-block:17px; margin:19px 0 22px }
+    .dh-tien-do li { font-size:12px; line-height:1.4; padding-inline:3px }
+    .dh-moc { width:30px; height:30px }
+    .dh-tien-do li + li::before { top:14px; width:calc(100% - 38px); right:calc(50% + 19px) }
+    .dh-nhan { font-size:12px; padding:5px 9px }
+    .dh-so .dh-nhan-cot { display:block; font-size:12px }
+    .dh-chi-tiet { margin-top:20px }
+    .dh-bang tbody tr { padding:13px 14px }
+    .dh-mo a { font-size:13px }
+}
