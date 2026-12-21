@@ -9,9 +9,11 @@
         $tongDoi = 0;
         $tongTien = 0;
         $duHang = $cacMau->isNotEmpty() && $cacMau->count() === count($soDoiTheoMau);
-        $ten = old('ho_ten', auth()->user()?->name ?? '');
-        $dienThoai = old('dien_thoai', '');
-        $diaChi = old('dia_chi', '');
+        // Khi phải sửa lỗi, giữ dữ liệu vừa nhập cho đơn này trước khi dùng hồ sơ.
+        $hoSo = auth()->user();
+        $ten = old('ho_ten', $hoSo?->name ?? '');
+        $dienThoai = old('dien_thoai', $hoSo?->dien_thoai ?? '');
+        $diaChi = old('dia_chi', $hoSo?->dia_chi ?? '');
 
         // Chỉ kiểm tra lại số đã gửi. Lần đầu mở trang, ô trống chưa phải là lỗi.
         $mauDienThoai = '[0-9]{10}';
@@ -38,6 +40,9 @@
             @csrf
             <section aria-labelledby="nguoi-nhan">
                 <h2 id="nguoi-nhan">Thông tin người nhận</h2>
+                @if ($hoSo)
+                    <p class="dh-phu">Bạn có thể sửa người nhận cho riêng đơn này. Hồ sơ của bạn vẫn giữ nguyên.</p>
+                @endif
                 <div class="dh-truong">
                     <label for="ho-ten">Họ và tên</label>
                     <input id="ho-ten" name="ho_ten" type="text" autocomplete="shipping name"

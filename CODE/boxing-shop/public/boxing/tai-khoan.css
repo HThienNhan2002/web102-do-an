@@ -1,0 +1,71 @@
+/* Trang tài khoản dùng logo, phông chữ và ảnh bìa có sẵn ở Bước 11. */
+#noi-dung:has(.tk-trang) { flex:1; display:grid; align-items:center }
+.tk-trang {
+    width:min(1090px,90%); display:grid; grid-template-columns:minmax(0,1.07fr) minmax(0,1fr);
+    gap:clamp(40px,6vw,92px); padding-block:clamp(32px,4vw,64px); align-items:center
+}
+.tk-anh {
+    isolation:isolate; position:relative; overflow:hidden; align-self:stretch; min-height:530px;
+    background:#09090a; color:white; border-radius:16px; padding:clamp(28px,3vw,48px);
+    display:flex; align-items:flex-end
+}
+.tk-anh::before {
+    content:""; position:absolute; inset:0; z-index:-1;
+    background:linear-gradient(0deg,#070708 0%,#070708ef 15%,#07070860 37%,transparent 61%),
+               url("gang-do.png") 79% top / auto 81% no-repeat
+}
+.tk-anh p {
+    font:var(--tieu-de); font-size:clamp(60px,6vw,88px); line-height:1.04;
+    text-transform:uppercase; letter-spacing:-.025em
+}
+.tk-anh span { color:#ff3a33 }
+.tk-noi-dung { max-width:446px; width:100%; padding:12px 0 0; justify-self:center; overflow-wrap:anywhere }
+.tk-noi-dung h1 { font-size:clamp(43px,4.3vw,64px); margin:16px 0 26px; line-height:1.1; letter-spacing:-.02em }
+.tk-noi-dung .chu-nho { color:var(--xam); font-size:11px; letter-spacing:2px }
+.tk-noi-dung .loi p + p { margin-top:6px }
+.tk-truong + .tk-truong { margin-top:18px }
+.tk-truong label { display:block; margin-bottom:7px; font-size:14px; font-weight:700 }
+.tk-truong input {
+    display:block; width:100%; min-width:0; min-height:50px; padding:11px 14px;
+    border-radius:8px; border:1px solid #cdd0d4; background:white; font-size:16px; color:var(--den)
+}
+.tk-truong input:hover { border-color:#94999f }
+.tk-truong input:focus { outline:3px solid #17191b1a; border-color:var(--den) }
+.tk-truong input[aria-invalid="true"] { border-color:#b1221f }
+.tk-truong input[aria-invalid="true"]:focus { outline-color:#c22b251f }
+.tk-mat-khau { position:relative }
+.tk-mat-khau input { padding-right:52px }
+.tk-mat-khau input::-ms-reveal { display:none }
+.tk-hien { position:absolute; inset:2px 2px 2px auto; width:46px; display:grid; place-items:center;
+    border-radius:6px; color:var(--xam) }
+.tk-hien:hover { color:var(--den); background:#f4f5f6 }
+.tk-hien .icon { width:20px; height:20px }
+.tk-gach { display:none }
+.tk-mat-khau input[type="text"] + .tk-hien .tk-gach { display:block }
+.tk-goi-y,.tk-canh-bao { color:var(--xam); font-size:13px; margin-top:6px }
+.tk-canh-bao { color:#a31e19; font-weight:700 }
+.tk-trang .tk-gui { width:100%; margin-top:23px; min-height:52px; gap:14px; font-size:15px }
+.tk-chuyen { margin:20px 0; font-size:14px; text-align:center; color:var(--xam) }
+.tk-chuyen a { margin-left:3px; padding-block:8px; color:#bd1e1b; font-weight:700 }
+.tk-chuyen a:hover { text-decoration:underline; text-underline-offset:4px }
+.tk-quay-lai { display:flex; align-items:center; justify-content:center; gap:8px; padding:16px 0 6px;
+    font-size:14px; color:var(--xam); border-top:1px solid var(--vien) }
+.tk-quay-lai .icon { width:17px; height:17px }
+.tk-quay-lai:hover { color:var(--den) }
+@media (max-width:970px) {
+    .tk-trang { width:92%; gap:34px; grid-template-columns:minmax(0,.9fr) minmax(0,1fr) }
+    .tk-anh::before { background-size:100% 100%,auto 76%; background-position:center,77% top }
+    .tk-noi-dung h1 { font-size:43px }
+}
+@media (max-width:760px) {
+    .tk-trang { display:block; width:min(92%,470px); padding:32px 0 38px }
+    .tk-anh { display:none }
+    .tk-noi-dung { padding:0; max-width:none }
+    .tk-noi-dung h1 { font-size:clamp(36px,10.2vw,46px); margin:12px 0 21px }
+    .tk-noi-dung .chu-nho { font-size:10px; letter-spacing:1.5px }
+    .tk-truong + .tk-truong { margin-top:15px }
+    .tk-truong input { min-height:48px }
+    .tk-trang .tk-gui { min-height:49px; margin-top:20px }
+    .tk-chuyen { margin:17px 0 }
+    .tk-quay-lai { padding-block:14px }
+}

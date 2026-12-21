@@ -41,6 +41,7 @@
                     <div class="bang-tai-khoan">
                         @auth
                             <strong>{{ $nguoiDung->name }}</strong>
+                            <a href="{{ url('/ho-so') }}" @if (request()->is('ho-so')) aria-current="page" @endif>Hồ sơ của tôi</a>
                             @if ($nguoiDung->is_admin)
                                 <a href="{{ url('/admin') }}">Trang quản trị</a>
                             @endif

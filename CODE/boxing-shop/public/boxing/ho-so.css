@@ -1,0 +1,49 @@
+/* Dùng lại ô nhập và đường dẫn của trang đặt hàng. */
+.hs { max-width:1080px }
+.hs-dau { gap:4px 20px; padding-bottom:26px; border-bottom:1px solid var(--vien) }
+.hs .hs-dau h1 { margin:0 }
+.hs-lich-su { gap:8px; min-height:44px; font-size:14px; font-weight:700 }
+.hs-lich-su .icon { width:19px }
+.hs-luoi {
+    --khoang:clamp(26px,4vw,58px);
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    column-gap:calc(2 * var(--khoang));
+    margin-block:32px;
+}
+.hs-luoi section + section { position:relative }
+.hs-luoi section + section::before {
+    content:""; position:absolute; inset-block:0; left:calc(-1 * var(--khoang));
+    width:1px; background:var(--vien);
+}
+.hs-luoi h2 { display:flex; align-items:center; gap:12px; letter-spacing:-.015em }
+.hs-luoi h2 .icon { color:var(--do); width:26px; height:26px }
+.hs-luoi label { display:flex; align-items:baseline; flex-wrap:wrap; justify-content:space-between; gap:3px 12px }
+.hs-luoi label span { font-size:12px; color:var(--xam); font-weight:400 }
+.hs-luoi input, .hs-luoi textarea { min-width:0; font-size:16px }
+.hs-luoi .dh-truong textarea { min-height:90px; line-height:1.4 }
+.hs-luoi .dh-truong [aria-invalid="true"]:focus { border-color:#b62020; outline-color:#d723201f }
+.hs-goi-y { margin-top:7px; font-size:13px }
+.hs-nut { border-top:1px solid var(--vien); padding-top:24px; display:flex; align-items:center; justify-content:flex-end; gap:26px }
+.hs-nut a { min-height:44px; font-weight:700; font-size:14px; color:var(--xam); text-decoration:underline; text-underline-offset:4px }
+.hs-nut .nut { min-width:190px }
+.hs-nut .icon { stroke-width:2.3 }
+@media (max-width:760px) {
+    .hs { max-width:550px }
+    .hs-dau { padding-bottom:16px }
+    .hs-luoi { grid-template-columns:minmax(0,1fr); margin-block:23px; row-gap:24px }
+    .hs-luoi section + section { border-top:1px solid var(--vien); padding-top:24px }
+    .hs-luoi section + section::before { display:none }
+    .hs-luoi h2 .icon { width:23px; height:23px }
+    .hs-luoi h2 { gap:9px }
+    .hs-nut { padding-top:18px; gap:14px; justify-content:space-between }
+    .hs-nut .nut { min-width:0; flex:1; max-width:240px; padding-inline:14px; gap:10px }
+}
+@media (max-width:480px) {
+    .hs-dau { align-items:flex-start; flex-direction:column; padding-bottom:9px }
+    .hs-lich-su { font-size:13px }
+}
+@media (max-width:340px) {
+    .hs-nut { flex-direction:column-reverse; gap:4px }
+    .hs-nut .nut { width:100%; max-width:none }
+}
