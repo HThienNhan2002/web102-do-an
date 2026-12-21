@@ -6,8 +6,8 @@
     @php
         $cacMau = collect($danhSachSanPham);
         $soDoiTheoMau = $gioHang ?? (array) session('gio_hang', []);
-        $tongDoi = 0;
-        $tongTien = 0;
+        $tongDoi = $tinhTien['tongDoi'];
+        $tongTien = $tinhTien['tongTien'];
         $duHang = $cacMau->isNotEmpty() && $cacMau->count() === count($soDoiTheoMau);
         // Khi phải sửa lỗi, giữ dữ liệu vừa nhập cho đơn này trước khi dùng hồ sơ.
         $hoSo = auth()->user();
@@ -38,6 +38,7 @@
 
         <form method="POST" action="{{ url('/dat-hang') }}" class="dh-luoi">
             @csrf
+            <input type="hidden" name="bao_gia" value="{{ $tinhTien['baoGia'] }}">
             <section aria-labelledby="nguoi-nhan">
                 <h2 id="nguoi-nhan">Thông tin người nhận</h2>
                 @if ($hoSo)
@@ -80,11 +81,10 @@
                     <h2 id="don-cua-ban">Đơn hàng của bạn</h2>
                     <a class="dh-sua" href="{{ url('/gio-hang') }}">Sửa giỏ</a>
                 </div>
+                @include('cua-hang.nhan-gia')
                 @foreach ($cacMau as $sp)
                     @php
                         $soDoi = (int) ($soDoiTheoMau[$sp->id] ?? 0);
-                        $tongDoi += $soDoi;
-                        $tongTien += $soDoi * $sp->gia;
                         $canhBao = null;
                         if ($sp->tonkho < 1) {
                             $canhBao = 'Mẫu này đã hết hàng.';
@@ -95,10 +95,13 @@
                     @endphp
                     @include('cua-hang.dong-don-hang', [
                         'mau' => $sp, 'maMau' => $sp->id, 'soDoi' => $soDoi,
-                        'donGia' => $sp->gia, 'canhBao' => $canhBao,
+                        'donGia' => $tinhTien['donGia'][$sp->id], 'canhBao' => $canhBao,
                     ])
                 @endforeach
                 @if ($duHang)
+                    @include('cua-hang.tiet-kiem', [
+                        'giaGoc' => $tinhTien['giaGoc'], 'giam' => $tinhTien['giam'], 'phanTram' => $bangGia->phanTram,
+                    ])
                     <div class="dh-hang dh-tong">
                         <span>Tổng tiền <small>({{ $tongDoi }} đôi)</small></span>
                         <strong>{{ number_format($tongTien, 0, ',', '.') }} đ</strong>

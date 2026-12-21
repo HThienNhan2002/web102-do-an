@@ -16,6 +16,7 @@
         Thống kê doanh thu
     </a>
 </p>
+<p><a href="{{ route('admin.gia-thanh-vien.edit') }}">Giá thành viên</a></p>
 <hr>
 
 <h2>Thống kê tổng quan</h2>

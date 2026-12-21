@@ -2,15 +2,19 @@
     // Ưu tiên giới thiệu mẫu có giá thấp nhất trong số mẫu còn hàng.
     $mauGoiY = $cacMau->where('tonkho', '>', 0)->sortBy('gia')->first();
 @endphp
-<div class="tong-mau" data-dem>{{ $cacMau->count() }} mẫu găng</div>
+<div class="tv-dau">
+    <div class="tong-mau" data-dem>{{ $cacMau->count() }} mẫu găng</div>
+    @include('cua-hang.nhan-gia')
+</div>
 <div class="luoi" data-luoi>
     @forelse ($cacMau as $sp)
         @php
             $coHang = $sp->tonkho > 0;
             $duTon = ($gioHienTai[$sp->id] ?? 0) >= $sp->tonkho;
             $chiTiet = url('/gang-tay-'.$sp->oz.'-oz');
+            $donGia = $bangGia->donGia((int) $sp->gia);
         @endphp
-        <article class="mau" data-san-pham data-gia="{{ $sp->gia }}" data-oz="{{ $sp->oz }}" data-stt="{{ $loop->index }}">
+        <article class="mau" data-san-pham data-gia="{{ $donGia }}" data-oz="{{ $sp->oz }}" data-stt="{{ $loop->index }}">
             <a class="lien-ket-mau" href="{{ $chiTiet }}">
                 <div class="hinh">
                     @if ($sp->hinh_anh)
@@ -35,7 +39,12 @@
                 @endif
             </div>
             <div class="gia-va-gio">
-                <strong class="gia">{{ number_format($sp->gia, 0, ',', '.') }} đ</strong>
+                <div class="tv-gia">
+                    <strong class="gia">{{ number_format($donGia, 0, ',', '.') }} đ</strong>
+                    @if ($donGia < $sp->gia)
+                        <del><span class="an">Giá niêm yết </span>{{ number_format($sp->gia, 0, ',', '.') }} đ</del>
+                    @endif
+                </div>
                 @if ($coHang && !$duTon)
                     <form method="POST" action="{{ route('gio-hang.them', ['id' => $sp->id]) }}">
                         @csrf

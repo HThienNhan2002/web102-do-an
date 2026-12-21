@@ -1,0 +1,26 @@
+/* Giá ở danh sách và trang sản phẩm */
+.tv-dau {
+    display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between;
+    gap:6px 18px; margin:22px 0 12px;
+}
+.tv-dau .tong-mau { margin:0 }
+.tv-nhan { font-size:13px; line-height:1.5; color:var(--xam); overflow-wrap:anywhere }
+.tv-thanh-vien { display:flex; align-items:center; gap:7px; color:#126344; font-weight:700 }
+.tv-thanh-vien svg { width:17px; height:17px }
+.tv-gia { display:flex; flex-wrap:wrap; align-items:baseline; gap:1px 10px; min-width:0; flex:1 1 100px }
+.tv-gia del, .mh-gia del, .mh-mau del { color:var(--xam); font-size:13px; font-weight:400 }
+.tv-gia:has(del) strong { color:#c61e1c }
+.mh-thong-tin .mh-gia { flex-wrap:wrap }
+.mh-thong-tin .tv-nhan, .dh-hop .tv-nhan { margin-top:8px }
+.mh-mau del { margin-left:6px }
+.tv-chi-tiet { margin-top:17px; font-size:14px; font-variant-numeric:tabular-nums; color:var(--xam) }
+.tv-chi-tiet .dh-hang { gap:5px 12px; margin-top:9px }
+.mh-tom-tat .mh-hang.tv-giam, .mh-tom-tat .tv-giam dd, .tv-chi-tiet .tv-giam { color:#126344 }
+.tv-chi-tiet .tv-giam, .mh-tom-tat .tv-giam dt { font-weight:700 }
+@media (max-width:600px) {
+    .tv-dau { align-items:flex-start; flex-direction:column; margin-top:16px }
+    .tv-nhan, .tv-chi-tiet { font-size:12px }
+    .tv-gia { flex-direction:column; flex-basis:86px }
+    .tv-gia .gia { font-size:16px }
+    .tv-gia del { font-size:12px }
+}

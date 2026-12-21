@@ -5,9 +5,9 @@
     @php
         $cacMau = collect($danhSachSanPham);
         $soDoiTheoMau = $gioHang ?? (array) session('gio_hang', []);
-        $tongDoi = 0;
-        $tongTien = 0;
-        $duHang = true;
+        $tongDoi = $tinhTien['tongDoi'];
+        $tongTien = $tinhTien['tongTien'];
+        $duHang = $cacMau->count() === count($soDoiTheoMau);
     @endphp
     <div class="khung mh">
         @include('cua-hang.dau-mua-hang')
@@ -30,9 +30,8 @@
                     @foreach ($cacMau as $sanPham)
                         @php
                             $soDoi = (int) ($soDoiTheoMau[$sanPham->id] ?? 0);
-                            $thanhTien = $sanPham->gia * $soDoi;
-                            $tongDoi += $soDoi;
-                            $tongTien += $thanhTien;
+                            $donGia = $tinhTien['donGia'][$sanPham->id];
+                            $thanhTien = $donGia * $soDoi;
                             $conDu = $soDoi > 0 && $soDoi <= $sanPham->tonkho;
                             $duHang = $duHang && $conDu;
                             $chiTiet = url('/gang-tay-'.$sanPham->oz.'-oz');
@@ -48,7 +47,11 @@
                             <div class="mh-mau">
                                 <h2><a href="{{ $chiTiet }}">{{ $sanPham->ten }}</a></h2>
                                 <p>{{ $sanPham->mau }} <span aria-hidden="true">·</span> {{ $sanPham->oz }} oz</p>
-                                <p>{{ number_format($sanPham->gia, 0, ',', '.') }} đ / đôi</p>
+                                <p>{{ number_format($donGia, 0, ',', '.') }} đ / đôi
+                                    @if ($donGia < $sanPham->gia)
+                                        <del>{{ number_format($sanPham->gia, 0, ',', '.') }} đ</del>
+                                    @endif
+                                </p>
                                 @if ($sanPham->tonkho < 1)
                                     <p class="mh-canh-bao">Hết hàng. Hãy xóa mẫu này để tiếp tục.</p>
                                 @elseif (!$conDu)
@@ -88,9 +91,14 @@
 
                 <aside class="mh-tom-tat">
                     <h2>Tóm tắt giỏ hàng</h2>
+                    @include('cua-hang.nhan-gia')
                     <dl>
                         <div class="mh-hang"><dt>Số mẫu</dt><dd>{{ $cacMau->count() }}</dd></div>
                         <div class="mh-hang"><dt>Số lượng</dt><dd>{{ $tongDoi }} đôi</dd></div>
+                        @if ($bangGia->phanTram > 0)
+                            <div class="mh-hang"><dt>Giá niêm yết</dt><dd>{{ number_format($tinhTien['giaGoc'], 0, ',', '.') }} đ</dd></div>
+                            <div class="mh-hang tv-giam"><dt>Giảm thành viên ({{ $bangGia->phanTram }}%)</dt><dd>−{{ number_format($tinhTien['giam'], 0, ',', '.') }} đ</dd></div>
+                        @endif
                         <div class="mh-hang mh-tong"><dt>Tổng tiền</dt><dd>{{ number_format($tongTien, 0, ',', '.') }} đ</dd></div>
                     </dl>
                     <p role="status" class="mh-nhac" data-chua-luu hidden>Chọn “Cập nhật” ở mẫu vừa sửa để lưu số đôi và tính lại tổng tiền.</p>

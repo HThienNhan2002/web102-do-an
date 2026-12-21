@@ -37,6 +37,16 @@
                 @endforelse
             </tbody>
             <tfoot>
+                @if ($donHang->phan_tram_thanh_vien > 0)
+                    <tr>
+                        <th colspan="3" scope="row">Giá niêm yết lúc mua</th>
+                        <td class="so">{{ number_format($donHang->tong_tien + $donHang->giam_thanh_vien, 0, ',', '.') }} đ</td>
+                    </tr>
+                    <tr>
+                        <th colspan="3" scope="row">Giảm thành viên ({{ $donHang->phan_tram_thanh_vien }}%)</th>
+                        <td class="so">−{{ number_format($donHang->giam_thanh_vien, 0, ',', '.') }} đ</td>
+                    </tr>
+                @endif
                 <tr>
                     <th colspan="3" scope="row">Tổng tiền</th>
                     <td class="so"><strong>{{ number_format($donHang->tong_tien, 0, ',', '.') }} đ</strong></td>

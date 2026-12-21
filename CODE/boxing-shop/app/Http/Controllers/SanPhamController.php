@@ -2,68 +2,71 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
 use App\Models\SanPham;
+use App\Support\GiaThanhVien;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Validator;
 
 class SanPhamController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $tuKhoa = request('tu_khoa');
-        $conHang = request('con_hang');
-        $giaTu = request('gia_tu');
-        $giaDen = request('gia_den');
-        $thongBao=null;
-        if (filled($giaTu)&&filled($giaDen)&& $giaTu > $giaDen){
-            $thongBao="Giá đến phải lớn hơn hoặc bằng giá từ.";
+        $bangGia = GiaThanhVien::cho($request->user());
+        $kiemTra = Validator::make($request->query(), [
+            'tu_khoa' => ['nullable', 'string', 'max:255'],
+            'gia_tu' => ['nullable', 'integer', 'min:0'],
+            'gia_den' => ['nullable', 'integer', 'min:0'],
+        ], [
+            'tu_khoa.*' => 'Nhập từ khóa tối đa 255 ký tự.',
+            'gia_tu.*' => 'Giá từ phải là số nguyên không âm.',
+            'gia_den.*' => 'Giá đến phải là số nguyên không âm.',
+        ]);
+
+        $thongBao = null;
+        $giaTu = $request->query('gia_tu');
+        $giaDen = $request->query('gia_den');
+        $danhSachSanPham = collect();
+
+        if ($kiemTra->fails()) {
+            $thongBao = $kiemTra->errors()->first();
+        } elseif (filled($giaTu) && filled($giaDen) && $giaTu > $giaDen) {
+            $thongBao = 'Giá đến phải lớn hơn hoặc bằng giá từ.';
+        } else {
+            $query = SanPham::query();
+            if ($request->filled('tu_khoa')) {
+                $query->where('ten', 'like', '%'.$request->query('tu_khoa').'%');
+            }
+            if ($request->boolean('con_hang')) {
+                $query->where('tonkho', '>', 0);
+            }
+
+            // Cửa hàng có ít mẫu. Lọc bằng đúng đơn giá hiển thị, kể cả khi làm tròn.
+            $danhSachSanPham = $query->get()->filter(function ($sp) use ($giaTu, $giaDen, $bangGia) {
+                $gia = $bangGia->donGia((int) $sp->gia);
+
+                return (!filled($giaTu) || $gia >= $giaTu)
+                    && (!filled($giaDen) || $gia <= $giaDen);
+            })->values();
         }
-        $query = SanPham::query();
-        if (filled($tuKhoa)){
-            $query->where('ten', 'like', "%$tuKhoa%");
-        } 
-        if ($conHang) {
-            $query->where('tonkho', '>', 0);
-        }
-        if (filled($giaTu)){
-            $query->where('gia', '>=', $giaTu);
-        }
-        if (filled($giaDen)){
-            $query->where('gia', '<=', $giaDen);
-        }
-        if (filled($thongBao)){
-            $danhSachSanPham=collect();
-        } else{
-            $danhSachSanPham=$query->get();
-        }
-        $tenCuaHang = "Boxing Shop";
-        $tongSoMau = count($danhSachSanPham);
-        // $tongtien = 0;
-        // $tongsoluong=0;
-        // foreach ($danhSachSanPham as $sanPham){
-        //     $tongtien+=$sanPham['gia']*$sanPham['soluong'];
-        //     $tongsoluong+=$sanPham['soluong'];
-        // }
-        return view('welcome', 
-            [
+
+        return view('welcome', [
             'danhSachSanPham' => $danhSachSanPham,
-            'tenCuaHang' => $tenCuaHang,
-            'tongSoMau' => $tongSoMau,
+            'tenCuaHang' => 'Boxing Shop',
+            'tongSoMau' => $danhSachSanPham->count(),
             'thongBao' => $thongBao,
-            // 'tongTien' => $tongtien,
-            // 'tongSoLuong' => $tongsoluong
-            ]);
+            'bangGia' => $bangGia,
+        ]);
     }
 
-    public function show($oz){
-        // $danhSachSanPham = SanPham::all();
-        $sanPham=SanPham::where('oz', '=', $oz)->firstOrFail();
-        return view('chi-tiet', ['sanPham' => $sanPham]);
- 
-        // foreach ($danhSachSanPham as $sanPham){
-        //     if ($sanPham['oz']==$oz){
-        //          return view('chi-tiet', ['sanPham' => $sanPham]);
-        //     }
-        // }
-        // abort(404);
+    public function show(Request $request, $oz)
+    {
+        $sanPham = SanPham::where('oz', $oz)->firstOrFail();
+        $bangGia = GiaThanhVien::cho($request->user());
+
+        return view('chi-tiet', [
+            'sanPham' => $sanPham,
+            'bangGia' => $bangGia,
+            'donGia' => $bangGia->donGia((int) $sanPham->gia),
+        ]);
     }
 }

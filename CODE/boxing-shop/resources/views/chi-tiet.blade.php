@@ -29,9 +29,13 @@
                 <p class="chu-nho">Chi tiết sản phẩm</p>
                 <h1>{{ $sanPham->ten }}</h1>
                 <div class="mh-gia">
-                    <strong>{{ number_format($sanPham->gia, 0, ',', '.') }} đ</strong>
+                    <strong>{{ number_format($donGia, 0, ',', '.') }} đ</strong>
                     <span>/ đôi</span>
+                    @if ($donGia < $sanPham->gia)
+                        <del><span class="an">Giá niêm yết </span>{{ number_format($sanPham->gia, 0, ',', '.') }} đ</del>
+                    @endif
                 </div>
+                @include('cua-hang.nhan-gia')
                 <dl class="mh-thuoc-tinh">
                     <div><dt>Màu sắc</dt><dd>{{ $sanPham->mau }}</dd></div>
                     <div><dt>Trọng lượng</dt><dd>{{ $sanPham->oz }} oz</dd></div>
@@ -54,14 +58,14 @@
                     @if ($soLuongSai && !$errors->any())
                         <p class="loi" role="alert">Chọn từ 1 đến {{ $conThem }} đôi. Số lượng đã đặt lại về 1.</p>
                     @endif
-                    <form method="GET" action="{{ url()->current() }}" data-tinh-tien data-don-gia="{{ $sanPham->gia }}">
+                    <form method="GET" action="{{ url()->current() }}" data-tinh-tien data-don-gia="{{ $donGia }}">
                         <div class="mh-hang">
                             <label for="so-luong-{{ $sanPham->id }}">Số đôi muốn mua</label>
                             @include('cua-hang.so-luong', ['giaTri' => $soDoi, 'toiDa' => $conThem])
                         </div>
                         <div class="mh-hang mh-thanh-tien">
                             <span>Thành tiền</span>
-                            <output for="so-luong-{{ $sanPham->id }}" aria-live="polite" data-thanh-tien>{{ number_format($sanPham->gia * $soDoi, 0, ',', '.') }} đ</output>
+                            <output for="so-luong-{{ $sanPham->id }}" aria-live="polite" data-thanh-tien>{{ number_format($donGia * $soDoi, 0, ',', '.') }} đ</output>
                         </div>
                         <button type="submit" class="nut nut-den mh-tinh" data-nut-tinh>Tính thành tiền</button>
                         {{-- Chỉ nút POST gửi mã CSRF. Nút tính tiền dùng GET. --}}

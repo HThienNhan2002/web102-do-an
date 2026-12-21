@@ -6,6 +6,7 @@
     <title>@yield('tieu_de', 'Găng tay boxing') · Boxing Shop</title>
     <link rel="icon" href="{{ asset('boxing/bieu-tuong.svg') }}" type="image/svg+xml">
     <link rel="stylesheet" href="{{ asset('boxing/cua-hang.css') }}">
+    <link rel="stylesheet" href="{{ asset('boxing/gia-thanh-vien.css') }}">
     <script src="{{ asset('boxing/cua-hang.js') }}" defer></script>
 </head>
 <body>

@@ -56,6 +56,10 @@
                 @empty
                     <p class="dh-phu">Đơn này chưa có sản phẩm.</p>
                 @endforelse
+                @include('cua-hang.tiet-kiem', [
+                    'giaGoc' => $donHang->tong_tien + $donHang->giam_thanh_vien,
+                    'giam' => $donHang->giam_thanh_vien, 'phanTram' => $donHang->phan_tram_thanh_vien,
+                ])
                 <div class="dh-hang dh-tong">
                     <span>Tổng tiền <small>({{ $tongDoi }} đôi)</small></span>
                     <strong>{{ number_format($donHang->tong_tien, 0, ',', '.') }} đ</strong>

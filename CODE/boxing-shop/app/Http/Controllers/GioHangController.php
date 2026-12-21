@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Http\Request;
 use App\Models\DonHang;
 use App\Models\ChiTietDonHang;
+use App\Support\GiaThanhVien;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -17,7 +18,11 @@ class GioHangController extends Controller
         $gioHang = session()->get('gio_hang', []);
         $danhSachSanPham = SanPham::whereIn('id', array_keys($gioHang))->get();
 
+        $bangGia = GiaThanhVien::cho(Auth::user());
+
         return view('gio-hang', [
+            'bangGia' => $bangGia,
+            'tinhTien' => $bangGia->tinhGio($danhSachSanPham, $gioHang),
             'gioHang' => $gioHang,
             'danhSachSanPham' => $danhSachSanPham,
         ]);
@@ -81,7 +86,11 @@ class GioHangController extends Controller
             return redirect('/gio-hang');
         }
 
+        $bangGia = GiaThanhVien::cho(Auth::user());
+
         return view('dat-hang', [
+            'bangGia' => $bangGia,
+            'tinhTien' => $bangGia->tinhGio($danhSachSanPham, $gioHang),
             'gioHang' => $gioHang,
             'danhSachSanPham' => $danhSachSanPham,
         ]);
@@ -98,30 +107,53 @@ class GioHangController extends Controller
             'dien_thoai.regex' => 'Vui lòng nhập đúng 10 chữ số.',
             'dia_chi.required' => 'Vui lòng nhập địa chỉ nhận hàng.',
         ]);
-        $danhSachId = $request->session()->get('don_hang_ids', []);
         $gioHang = $request->session()->get('gio_hang', []);
 
         if (empty($gioHang)) {
             return redirect('/gio-hang');
         }
 
-        $donHang = DB::transaction(function () use ($duLieu, $gioHang) {
+        $donHang = DB::transaction(function () use ($request, $duLieu, $gioHang) {
+            // Tính lại từ tài khoản, giỏ hàng trong phiên và giá trong cơ sở dữ liệu.
+            $bangGia = GiaThanhVien::cho($request->user());
+            $cacMau = SanPham::whereIn('id', array_keys($gioHang))
+                ->orderBy('id')->lockForUpdate()->get();
+
+            if ($cacMau->count() !== count($gioHang)) {
+                throw ValidationException::withMessages([
+                    'gio_hang' => 'Một sản phẩm trong giỏ không còn tồn tại.',
+                ]);
+            }
+            foreach ($cacMau as $mau) {
+                $soDoi = $gioHang[$mau->id] ?? null;
+                if (!is_int($soDoi) || $soDoi < 1 || $soDoi > $mau->tonkho) {
+                    throw ValidationException::withMessages([
+                        'gio_hang' => "Kiểm tra lại số đôi của mẫu {$mau->ten} trong giỏ hàng.",
+                    ]);
+                }
+            }
+
+            $tinhTien = $bangGia->tinhGio($cacMau, $gioHang);
+            // Biểu mẫu mới gửi kèm báo giá để phát hiện trang cũ. Không dùng nó để tính tiền.
+            if ($request->has('bao_gia') && $request->input('bao_gia') !== $tinhTien['baoGia']) {
+                throw ValidationException::withMessages([
+                    'gio_hang' => 'Giá hoặc giỏ hàng đã thay đổi. Vui lòng xem lại tổng tiền rồi xác nhận.',
+                ]);
+            }
+
             $donHang = new DonHang();
             $donHang->user_id = Auth::id();
             $donHang->ho_ten = $duLieu['ho_ten'];
             $donHang->dien_thoai = $duLieu['dien_thoai'];
             $donHang->dia_chi = $duLieu['dia_chi'];
-            $donHang->tong_tien = 0;
+            $donHang->phan_tram_thanh_vien = $bangGia->phanTram;
+            $donHang->giam_thanh_vien = $tinhTien['giam'];
+            $donHang->tong_tien = $tinhTien['tongTien'];
             $donHang->save();
 
-            foreach ($gioHang as $id => $soLuong) {
-                $sanPham = SanPham::find($id);
-
-                if (!$sanPham) {
-                    throw ValidationException::withMessages([
-                        'gio_hang' => 'Một sản phẩm trong giỏ không còn tồn tại.',
-                    ]);
-                }
+            foreach ($cacMau as $sanPham) {
+                $id = $sanPham->id;
+                $soLuong = $gioHang[$id];
 
                 $soDongDaTru = SanPham::whereKey($id)
                     ->where('tonkho', '>=', $soLuong)
@@ -136,13 +168,9 @@ class GioHangController extends Controller
                 $chiTiet = new ChiTietDonHang();
                 $chiTiet->san_pham_id = $sanPham->id;
                 $chiTiet->so_luong = $soLuong;
-                $chiTiet->don_gia = $sanPham->gia;
+                $chiTiet->don_gia = $tinhTien['donGia'][$id];
                 $donHang->chiTiet()->save($chiTiet);
-
-                $donHang->tong_tien += $chiTiet->so_luong * $chiTiet->don_gia;
             }
-
-            $donHang->save();
 
             return $donHang;
         });
