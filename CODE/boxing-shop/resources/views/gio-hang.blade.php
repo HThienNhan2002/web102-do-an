@@ -2,6 +2,8 @@
 @section('tieu_de', 'Giỏ hàng')
 
 @section('noi_dung')
+    <link rel="stylesheet" href="{{ asset('boxing/ma-giam-gia.css') }}">
+    <script src="{{ asset('boxing/ma-giam-gia.js') }}" defer></script>
     @php
         $cacMau = collect($danhSachSanPham);
         $soDoiTheoMau = $gioHang ?? (array) session('gio_hang', []);
@@ -92,6 +94,12 @@
                 <aside class="mh-tom-tat">
                     <h2>Tóm tắt giỏ hàng</h2>
                     @include('cua-hang.nhan-gia')
+                    @if (!auth()->user()?->is_admin || $tinhTien['maGiamGia'] !== null)
+                        <form method="POST" action="{{ route('ma-giam-gia.ap-dung') }}">
+                            @csrf
+                            @include('cua-hang.ma-giam-gia', ['trangMa' => 'gio-hang'])
+                        </form>
+                    @endif
                     <dl>
                         <div class="mh-hang"><dt>Số mẫu</dt><dd>{{ $cacMau->count() }}</dd></div>
                         <div class="mh-hang"><dt>Số lượng</dt><dd>{{ $tongDoi }} đôi</dd></div>
@@ -99,10 +107,16 @@
                             <div class="mh-hang"><dt>Giá niêm yết</dt><dd>{{ number_format($tinhTien['giaGoc'], 0, ',', '.') }} đ</dd></div>
                             <div class="mh-hang tv-giam"><dt>Giảm thành viên ({{ $bangGia->phanTram }}%)</dt><dd>−{{ number_format($tinhTien['giam'], 0, ',', '.') }} đ</dd></div>
                         @endif
+                        @if ($tinhTien['giamTheoMa'] > 0)
+                            <div class="mh-hang"><dt>Tạm tính</dt><dd>{{ number_format($tinhTien['tamTinh'], 0, ',', '.') }} đ</dd></div>
+                            <div class="mh-hang tv-giam"><dt>Mã {{ $tinhTien['maGiamGia'] }}</dt><dd>−{{ number_format($tinhTien['giamTheoMa'], 0, ',', '.') }} đ</dd></div>
+                        @endif
                         <div class="mh-hang mh-tong"><dt>Tổng tiền</dt><dd>{{ number_format($tongTien, 0, ',', '.') }} đ</dd></div>
                     </dl>
                     <p role="status" class="mh-nhac" data-chua-luu hidden>Chọn “Cập nhật” ở mẫu vừa sửa để lưu số đôi và tính lại tổng tiền.</p>
-                    @if ($duHang)
+                    @if ($tinhTien['loiMa'])
+                        <p role="alert" class="mh-canh-bao">Điều chỉnh giỏ hoặc bỏ mã để tiếp tục.</p>
+                    @elseif ($duHang)
                         <a class="nut nut-do" href="{{ url('/dat-hang') }}" data-dat-hang>
                             Tiến hành đặt hàng
                             <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>

@@ -51,7 +51,7 @@
             <h1>Thống kê doanh thu</h1>
             <a href="{{ route('admin.don-hang.index') }}">Quản lý đơn hàng →</a>
         </div>
-        <p class="nho">Chỉ tính đơn đã hoàn thành. Ngày và tháng tính theo giờ Việt Nam.</p>
+        <p class="nho">Chỉ tính đơn đã hoàn thành. Doanh thu đã trừ ưu đãi thành viên và mã giảm giá. Ngày và tháng tính theo giờ Việt Nam.</p>
 
         <form method="GET" action="{{ route('admin.thong-ke.index') }}">
             <label for="ngay">Ngày thống kê</label>
@@ -86,7 +86,7 @@
             <div class="tk-bang">
                 <section>
                     <h3>Sản phẩm bán chạy</h3>
-                    <p class="nho">Xếp theo số đôi đã bán, tối đa 5 mẫu.</p>
+                    <p class="nho">Xếp theo số đôi đã bán, tối đa 5 mẫu. Giá trị từng mẫu tính trước khi trừ mã giảm giá của cả đơn.</p>
                     <ol>
                         @forelse ($banChay as $sp)
                             <li>

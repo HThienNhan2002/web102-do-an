@@ -11,6 +11,7 @@ require __DIR__ . '/admin-don-hang.php';
 require __DIR__ . '/admin-thong-ke.php';
 require __DIR__ . '/ho-so.php';
 require __DIR__ . '/admin-gia-thanh-vien.php';
+require __DIR__ . '/ma-giam-gia.php';
 
 Route::get('/', [SanPhamController::class, 'index']);
 Route::get('/gang-tay-{oz}-oz', [SanPhamController::class, 'show']);

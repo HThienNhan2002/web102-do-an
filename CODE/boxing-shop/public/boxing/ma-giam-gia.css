@@ -1,0 +1,23 @@
+.mg-vung { margin:18px 0; padding-top:16px; border-top:1px solid #d6d9dc; scroll-margin-block:80px }
+.mg-vung .mg-nhan { display:block; font:700 14px/1.45 InterShop,Arial,sans-serif; color:var(--den) }
+.mg-hang { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-top:8px }
+.mg-hang input { min-width:96px; flex:1 1 112px; padding:0 12px; border:1px solid #b9bfc6; border-radius:8px;
+    background:white; color:var(--den); font:600 16px InterShop,Arial,sans-serif; text-transform:uppercase; height:46px }
+.mg-hang input::placeholder { text-transform:none; font-weight:400; color:#666e75 }
+.mg-hang input[aria-invalid] { border-color:var(--do) }
+.mg-hang button { min-height:46px; cursor:pointer; font:700 14px InterShop,Arial,sans-serif; border:0 }
+.mg-hang .mg-ap-dung { background:var(--den); color:white; padding:0 16px; border-radius:8px }
+.mg-hang .mg-ap-dung:hover { background:#343638 }
+.mg-hang.mg-da-chon { justify-content:space-between; margin:0; padding:10px 14px; background:white; border:1px dashed #779586; border-radius:9px }
+.mg-da-chon .mg-ma { display:block; overflow-wrap:anywhere; margin-top:2px; color:#126344; letter-spacing:.05em; font-size:16px }
+.mg-da-chon .mg-bo { text-decoration:underline; text-underline-offset:4px; background:transparent; color:var(--den); padding:0 4px }
+.mg-vung .mg-goi-y, .mg-vung .mg-loi { margin:7px 0 0; font-size:13px; line-height:1.5; color:#565d63; overflow-wrap:anywhere }
+.mg-vung .mg-loi { color:#a21b19; font-weight:600 }
+.mg-vung :focus-visible { outline:3px solid #b82922; outline-offset:3px }
+.mh-tom-tat:has([data-chua-luu]:not([hidden])) .mg-vung { display:none }
+.mh-tom-tat:has(.mg-vung) { position:static; align-self:start }
+.mh-tom-tat .mh-hang dt { overflow-wrap:anywhere }
+@media (max-width:400px) {
+    .mg-hang .mg-ap-dung { padding:0 12px }
+    .mg-hang input { width:100%; flex-basis:94px }
+}

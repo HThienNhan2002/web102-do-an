@@ -57,8 +57,12 @@
                     <p class="dh-phu">Đơn này chưa có sản phẩm.</p>
                 @endforelse
                 @include('cua-hang.tiet-kiem', [
-                    'giaGoc' => $donHang->tong_tien + $donHang->giam_thanh_vien,
+                    'giaGoc' => $donHang->tong_tien + $donHang->giam_thanh_vien + $donHang->giam_theo_ma,
                     'giam' => $donHang->giam_thanh_vien, 'phanTram' => $donHang->phan_tram_thanh_vien,
+                ])
+                @include('cua-hang.giam-theo-ma', [
+                    'tamTinh' => $donHang->tong_tien + $donHang->giam_theo_ma,
+                    'tenMa' => $donHang->ma_giam_gia, 'soTienMa' => $donHang->giam_theo_ma,
                 ])
                 <div class="dh-hang dh-tong">
                     <span>Tổng tiền <small>({{ $tongDoi }} đôi)</small></span>

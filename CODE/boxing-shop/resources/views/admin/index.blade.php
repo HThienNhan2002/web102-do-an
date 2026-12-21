@@ -17,6 +17,7 @@
     </a>
 </p>
 <p><a href="{{ route('admin.gia-thanh-vien.edit') }}">Giá thành viên</a></p>
+<p><a href="{{ route('admin.ma-giam-gia.index') }}">Mã giảm giá</a></p>
 <hr>
 
 <h2>Thống kê tổng quan</h2>

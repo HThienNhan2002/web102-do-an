@@ -2,6 +2,8 @@
 @section('tieu_de', 'Xác nhận đặt hàng')
 
 @section('noi_dung')
+    <link rel="stylesheet" href="{{ asset('boxing/ma-giam-gia.css') }}">
+    <script src="{{ asset('boxing/ma-giam-gia.js') }}" defer></script>
     <link rel="stylesheet" href="{{ asset('boxing/don-hang.css') }}">
     @php
         $cacMau = collect($danhSachSanPham);
@@ -17,7 +19,7 @@
 
         // Chỉ kiểm tra lại số đã gửi. Lần đầu mở trang, ô trống chưa phải là lỗi.
         $mauDienThoai = '[0-9]{10}';
-        $daGuiSo = array_key_exists('dien_thoai', session()->getOldInput());
+        $daGuiSo = !session('vua_sua_ma') && array_key_exists('dien_thoai', session()->getOldInput());
         $loiDienThoai = $errors->has('dien_thoai')
             || ($daGuiSo && (!is_string($dienThoai)
                 || preg_match('/\A'.$mauDienThoai.'\z/', $dienThoai) !== 1));
@@ -98,18 +100,26 @@
                         'donGia' => $tinhTien['donGia'][$sp->id], 'canhBao' => $canhBao,
                     ])
                 @endforeach
+                @include('cua-hang.ma-giam-gia', ['trangMa' => 'dat-hang'])
                 @if ($duHang)
                     @include('cua-hang.tiet-kiem', [
                         'giaGoc' => $tinhTien['giaGoc'], 'giam' => $tinhTien['giam'], 'phanTram' => $bangGia->phanTram,
+                    ])
+                    @include('cua-hang.giam-theo-ma', [
+                        'tamTinh' => $tinhTien['tamTinh'], 'tenMa' => $tinhTien['maGiamGia'], 'soTienMa' => $tinhTien['giamTheoMa'],
                     ])
                     <div class="dh-hang dh-tong">
                         <span>Tổng tiền <small>({{ $tongDoi }} đôi)</small></span>
                         <strong>{{ number_format($tongTien, 0, ',', '.') }} đ</strong>
                     </div>
-                    <button type="submit" class="nut nut-do dh-gui">
-                        Xác nhận đặt hàng
-                        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
-                    </button>
+                    @if ($tinhTien['loiMa'])
+                        <p class="loi" role="alert">Bỏ mã hoặc sửa giỏ trước khi xác nhận đơn.</p>
+                    @else
+                        <button type="submit" class="nut nut-do dh-gui">
+                            Xác nhận đặt hàng
+                            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
+                        </button>
+                    @endif
                 @else
                     <p class="loi" role="alert">Giỏ hàng có thay đổi. Hãy kiểm tra lại sản phẩm và số đôi trước khi đặt.</p>
                 @endif

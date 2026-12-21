@@ -40,11 +40,21 @@
                 @if ($donHang->phan_tram_thanh_vien > 0)
                     <tr>
                         <th colspan="3" scope="row">Giá niêm yết lúc mua</th>
-                        <td class="so">{{ number_format($donHang->tong_tien + $donHang->giam_thanh_vien, 0, ',', '.') }} đ</td>
+                        <td class="so">{{ number_format($donHang->tong_tien + $donHang->giam_thanh_vien + $donHang->giam_theo_ma, 0, ',', '.') }} đ</td>
                     </tr>
                     <tr>
                         <th colspan="3" scope="row">Giảm thành viên ({{ $donHang->phan_tram_thanh_vien }}%)</th>
                         <td class="so">−{{ number_format($donHang->giam_thanh_vien, 0, ',', '.') }} đ</td>
+                    </tr>
+                @endif
+                @if ($donHang->giam_theo_ma > 0)
+                    <tr>
+                        <th colspan="3" scope="row">Tạm tính</th>
+                        <td class="so">{{ number_format($donHang->tong_tien + $donHang->giam_theo_ma, 0, ',', '.') }} đ</td>
+                    </tr>
+                    <tr>
+                        <th colspan="3" scope="row">Mã {{ $donHang->ma_giam_gia }}</th>
+                        <td class="so">−{{ number_format($donHang->giam_theo_ma, 0, ',', '.') }} đ</td>
                     </tr>
                 @endif
                 <tr>
