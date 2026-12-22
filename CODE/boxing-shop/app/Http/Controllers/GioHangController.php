@@ -9,28 +9,34 @@ use App\Models\DonHang;
 use App\Models\ChiTietDonHang;
 use App\Support\GiaThanhVien;
 use App\Support\MaGiamGia;
+use App\Support\ThanhToan;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 class GioHangController extends Controller
 {
+    // Giữ các trường khách đang nhập khi áp dụng hoặc bỏ mã. Báo giá sẽ được tính lại.
+    private const TRUONG_DAT_HANG = ['ho_ten', 'dien_thoai', 'dia_chi', 'phuong_thuc', 'ket_qua_mo_phong'];
+
     // Dùng cùng cách tính cho giỏ, trang xác nhận và giao dịch ghi đơn.
     private function tinhTien(GiaThanhVien $bangGia, iterable $cacMau, array $gioHang, bool $khoa = false): array
     {
-        return MaGiamGia::tinh(
+        $tien = MaGiamGia::tinh(
             $bangGia->tinhGio($cacMau, $gioHang),
             session('ma_giam_gia'),
             (bool) Auth::user()?->is_admin,
             $khoa,
         );
+
+        return ThanhToan::tinh($tien);
     }
 
     private function sauKhiSuaMa(Request $request)
     {
         if ($request->input('trang_ma') === 'dat-hang') {
-            // Chỉ giữ lại ba trường người nhận. Không tin giá hoặc địa chỉ chuyển hướng do trình duyệt gửi.
             return redirect('/dat-hang#ma-giam-gia')
-                ->withInput($request->only(['ho_ten', 'dien_thoai', 'dia_chi']))
+                ->withInput($request->only(self::TRUONG_DAT_HANG))
                 ->with('vua_sua_ma', true);
         }
 
@@ -86,7 +92,14 @@ class GioHangController extends Controller
 
         $bangGia = GiaThanhVien::cho(Auth::user());
 
+        // Chỉ hiện xác nhận một lần, trong đúng tài khoản hoặc phiên của khách vãng lai.
+        $donVuaDat = null;
+        if (empty($gioHang) && session()->has('don_vua_dat')) {
+            $donVuaDat = $this->donCuaKhach()->find(session('don_vua_dat'));
+        }
+
         return view('gio-hang', [
+            'donVuaDat' => $donVuaDat,
             'bangGia' => $bangGia,
             'tinhTien' => $this->tinhTien($bangGia, $danhSachSanPham, $gioHang),
             'gioHang' => $gioHang,
@@ -176,7 +189,7 @@ class GioHangController extends Controller
     {
         if ($request->filled('ma_nhap')) {
             return redirect('/dat-hang#ma-giam-gia')
-                ->withInput($request->only(['ho_ten', 'dien_thoai', 'dia_chi', 'ma_nhap']))
+                ->withInput($request->only([...self::TRUONG_DAT_HANG, 'ma_nhap']))
                 ->with('loi_ma', 'Chọn “Áp dụng” để kiểm tra mã hoặc xóa mã vừa nhập trước khi đặt.');
         }
 
@@ -184,11 +197,17 @@ class GioHangController extends Controller
             'ho_ten' => ['required', 'string', 'max:100'],
             'dien_thoai' => ['required', 'regex:/^[0-9]{10}$/'],
             'dia_chi' => ['required', 'string', 'max:255'],
+            'phuong_thuc' => ['bail', 'required_with:ket_qua_mo_phong', 'filled', 'string', 'in:cod,mo_phong'],
+            'ket_qua_mo_phong' => [
+                'exclude_unless:phuong_thuc,mo_phong', 'bail', 'required', 'string', 'in:thanh_cong,tu_choi',
+            ],
         ], [
             'ho_ten.required' => 'Vui lòng nhập họ tên.',
             'dien_thoai.required' => 'Vui lòng nhập số điện thoại.',
             'dien_thoai.regex' => 'Vui lòng nhập đúng 10 chữ số.',
             'dia_chi.required' => 'Vui lòng nhập địa chỉ nhận hàng.',
+            'phuong_thuc.*' => 'Vui lòng chọn phương thức thanh toán hợp lệ.',
+            'ket_qua_mo_phong.*' => 'Hãy chọn kết quả mô phỏng hợp lệ.',
         ]);
         $gioHang = $request->session()->get('gio_hang', []);
 
@@ -223,13 +242,16 @@ class GioHangController extends Controller
                 ]);
             }
             // Biểu mẫu mới gửi kèm báo giá để phát hiện trang cũ. Không dùng nó để tính tiền.
-            $canDoiChieu = $request->has('bao_gia') || $tinhTien['maGiamGia'] !== null;
+            $canDoiChieu = $request->has('bao_gia') || $request->has('phuong_thuc')
+                || $tinhTien['maGiamGia'] !== null;
             if ($canDoiChieu && $request->input('bao_gia') !== $tinhTien['baoGia']) {
                 throw ValidationException::withMessages([
-                    'gio_hang' => 'Giá, mã giảm giá hoặc giỏ hàng đã thay đổi. Vui lòng xem lại tổng tiền rồi xác nhận.',
+                    'gio_hang' => 'Giá, phí giao hàng, mã giảm giá hoặc giỏ hàng đã thay đổi. Vui lòng xem lại tổng tiền rồi xác nhận.',
                 ]);
             }
 
+            // Nếu mô phỏng thất bại thì chưa ghi đơn, chưa trừ kho và chưa xóa giỏ.
+            $phuongThuc = ThanhToan::xacNhan($duLieu);
             $donHang = new DonHang();
             $donHang->user_id = Auth::id();
             $donHang->ho_ten = $duLieu['ho_ten'];
@@ -239,7 +261,10 @@ class GioHangController extends Controller
             $donHang->giam_thanh_vien = $tinhTien['giam'];
             $donHang->ma_giam_gia = $tinhTien['maGiamGia'];
             $donHang->giam_theo_ma = $tinhTien['giamTheoMa'];
+            // Thống kê chỉ cộng tiền hàng sau giảm. Phí giao hàng được lưu riêng.
             $donHang->tong_tien = $tinhTien['tongTien'];
+            $donHang->phi_giao_hang = $tinhTien['phiGiaoHang'];
+            $donHang->phuong_thuc_thanh_toan = $phuongThuc;
             $donHang->save();
 
             foreach ($cacMau as $sanPham) {
@@ -274,52 +299,35 @@ class GioHangController extends Controller
 
         $request->session()->forget(['gio_hang', 'ma_giam_gia']);
 
-        return redirect('/gio-hang')->with(
-            'thong_bao',
-            "Đặt hàng thành công. Mã đơn của bạn là #{$donHang->id}."
-        );
+        return redirect('/gio-hang')->with('don_vua_dat', $donHang->id);
+    }
+
+    private function donCuaKhach(): Builder
+    {
+        $query = DonHang::query();
+        if (Auth::check()) {
+            return $query->where('user_id', Auth::id());
+        }
+
+        return $query->whereNull('user_id')
+            ->whereIn('id', (array) session('don_hang_ids', []));
     }
 
     public function lichSu()
     {
-        $query = DonHang::query();
-
-        if (Auth::check()) {
-            $query->where('user_id', Auth::id());
-        } else {
-            $danhSachId = (array) session()->get('don_hang_ids', []);
-
-            $query->whereNull('user_id')
-                ->whereIn('id', $danhSachId);
-        }
-
-        $danhSachDonHang = $query
-            ->orderBy('id', 'desc')
-            ->get();
+        $danhSachDonHang = $this->donCuaKhach()->orderByDesc('id')->get();
 
         return view('lich-su-don-hang', [
-            'danhSachDonHang' => $danhSachDonHang
+            'danhSachDonHang' => $danhSachDonHang,
         ]);
     }
+
     public function chiTietDonHang($id)
     {
-        $query = DonHang::query();
-
-        if (Auth::check()) {
-            $query->where('user_id', Auth::id());
-        } else {
-            $danhSachId = (array) session()->get('don_hang_ids', []);
-
-            $query->whereNull('user_id')
-                ->whereIn('id', $danhSachId);
-        }
-
-        $donHang = $query
-            ->with('chiTiet.sanPham')
-            ->findOrFail($id);
+        $donHang = $this->donCuaKhach()->with('chiTiet.sanPham')->findOrFail($id);
 
         return view('chi-tiet-don-hang', [
-            'donHang' => $donHang
+            'donHang' => $donHang,
         ]);
     }
 }

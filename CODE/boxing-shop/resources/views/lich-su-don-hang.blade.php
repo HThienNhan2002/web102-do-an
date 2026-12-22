@@ -3,6 +3,7 @@
 
 @section('noi_dung')
     <link rel="stylesheet" href="{{ asset('boxing/don-hang.css') }}">
+    <link rel="stylesheet" href="{{ asset('boxing/thanh-toan.css') }}">
     <div class="khung dh">
         <nav class="dh-duong-dan" aria-label="Vị trí hiện tại">
             <a href="{{ url('/') }}">Trang chủ</a>
@@ -34,7 +35,13 @@
                             <td class="dh-trang-thai">
                                 @include('cua-hang.nhan-don-hang', ['maTrangThai' => $don->trang_thai])
                             </td>
-                            <td class="dh-so"><span class="dh-nhan-cot">Tổng tiền</span><strong>{{ number_format($don->tong_tien, 0, ',', '.') }} đ</strong></td>
+                            <td class="dh-so">
+                                <span class="dh-nhan-cot">Tổng tiền</span>
+                                <strong>{{ number_format(\App\Support\ThanhToan::tongDon($don), 0, ',', '.') }} đ</strong>
+                                @if ($don->phi_giao_hang > 0)
+                                    <small class="tt-tien-hang">Tiền hàng {{ number_format($don->tong_tien, 0, ',', '.') }} đ</small>
+                                @endif
+                            </td>
                             <td class="dh-mo">
                                 <a href="{{ url('/lich-su-don-hang/'.$don->id) }}" aria-label="Xem chi tiết đơn #{{ $don->id }}">
                                     Xem chi tiết

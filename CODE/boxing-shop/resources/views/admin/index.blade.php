@@ -29,8 +29,8 @@
 <p>Tổng tài khoản khách hàng: {{ $tongKhachHang }}</p>
 
 <p>
-    Tổng giá trị đơn hàng:
-    {{ number_format($tongGiaTriDon, 0, ',', '.') }} đồng
+    Tổng tiền hàng chưa gồm phí giao hàng là
+    <strong>{{ number_format($tongGiaTriDon, 0, ',', '.') }} đồng</strong>
 </p>
 
 <hr>

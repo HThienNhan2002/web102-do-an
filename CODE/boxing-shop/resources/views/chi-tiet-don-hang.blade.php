@@ -3,6 +3,7 @@
 
 @section('noi_dung')
     <link rel="stylesheet" href="{{ asset('boxing/don-hang.css') }}">
+    <link rel="stylesheet" href="{{ asset('boxing/thanh-toan.css') }}">
     @php
         $trangThai = $donHang->trang_thai;
         $cacBuoc = ['cho_xac_nhan', 'da_xac_nhan', 'dang_giao', 'hoan_thanh'];
@@ -64,10 +65,10 @@
                     'tamTinh' => $donHang->tong_tien + $donHang->giam_theo_ma,
                     'tenMa' => $donHang->ma_giam_gia, 'soTienMa' => $donHang->giam_theo_ma,
                 ])
-                <div class="dh-hang dh-tong">
-                    <span>Tổng tiền <small>({{ $tongDoi }} đôi)</small></span>
-                    <strong>{{ number_format($donHang->tong_tien, 0, ',', '.') }} đ</strong>
-                </div>
+                @include('cua-hang.tong-thanh-toan', [
+                    'tienHang' => $donHang->tong_tien, 'phiGiaoHang' => $donHang->phi_giao_hang,
+                    'tongThanhToan' => \App\Support\ThanhToan::tongDon($donHang),
+                ])
             </section>
 
             <section class="dh-hop dh-nhan-hang" aria-labelledby="nguoi-nhan">
@@ -77,6 +78,15 @@
                     <div><dt>Số điện thoại</dt><dd>{{ $donHang->dien_thoai }}</dd></div>
                     <div><dt>Địa chỉ nhận hàng</dt><dd>{{ $donHang->dia_chi }}</dd></div>
                 </dl>
+                <div class="tt-thong-tin">
+                    <h2>Thanh toán</h2>
+                    @if ($donHang->phuong_thuc_thanh_toan)
+                        <p>{{ \App\Support\ThanhToan::ten($donHang) }}</p>
+                        <strong>{{ \App\Support\ThanhToan::trangThai($donHang) }}</strong>
+                    @else
+                        <p>Đơn cũ chưa ghi nhận phương thức thanh toán.</p>
+                    @endif
+                </div>
             </section>
         </div>
         <a class="dh-tiep" href="{{ url('/lich-su-don-hang') }}">← Quay lại lịch sử đơn hàng</a>

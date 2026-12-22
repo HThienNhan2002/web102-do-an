@@ -1,9 +1,10 @@
 @extends('cua-hang.khung')
-@section('tieu_de', 'Giỏ hàng')
+@section('tieu_de', $donVuaDat ? 'Đặt hàng thành công' : 'Giỏ hàng')
 
 @section('noi_dung')
     <link rel="stylesheet" href="{{ asset('boxing/ma-giam-gia.css') }}">
     <script src="{{ asset('boxing/ma-giam-gia.js') }}" defer></script>
+    <link rel="stylesheet" href="{{ asset('boxing/thanh-toan.css') }}">
     @php
         $cacMau = collect($danhSachSanPham);
         $soDoiTheoMau = $gioHang ?? (array) session('gio_hang', []);
@@ -13,9 +14,13 @@
     @endphp
     <div class="khung mh">
         @include('cua-hang.dau-mua-hang')
-        <h1>Giỏ hàng</h1>
+        @if (!$donVuaDat)
+            <h1>Giỏ hàng</h1>
+        @endif
 
-        @if ($cacMau->isEmpty())
+        @if ($donVuaDat)
+            @include('cua-hang.xac-nhan-don')
+        @elseif ($cacMau->isEmpty())
             <section class="mh-gio-trong">
                 <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
                     <path d="M4 7h16l1 14H3L4 7Z"/><path d="M8.5 9V6a3.5 3.5 0 0 1 7 0v3"/>
@@ -111,7 +116,9 @@
                             <div class="mh-hang"><dt>Tạm tính</dt><dd>{{ number_format($tinhTien['tamTinh'], 0, ',', '.') }} đ</dd></div>
                             <div class="mh-hang tv-giam"><dt>Mã {{ $tinhTien['maGiamGia'] }}</dt><dd>−{{ number_format($tinhTien['giamTheoMa'], 0, ',', '.') }} đ</dd></div>
                         @endif
-                        <div class="mh-hang mh-tong"><dt>Tổng tiền</dt><dd>{{ number_format($tongTien, 0, ',', '.') }} đ</dd></div>
+                        <div class="mh-hang"><dt>Tiền hàng</dt><dd>{{ number_format($tongTien, 0, ',', '.') }} đ</dd></div>
+                        <div class="mh-hang"><dt>Phí giao hàng</dt><dd>{{ number_format($tinhTien['phiGiaoHang'], 0, ',', '.') }} đ</dd></div>
+                        <div class="mh-hang mh-tong"><dt>Tổng thanh toán</dt><dd>{{ number_format($tinhTien['canTra'], 0, ',', '.') }} đ</dd></div>
                     </dl>
                     <p role="status" class="mh-nhac" data-chua-luu hidden>Chọn “Cập nhật” ở mẫu vừa sửa để lưu số đôi và tính lại tổng tiền.</p>
                     @if ($tinhTien['loiMa'])

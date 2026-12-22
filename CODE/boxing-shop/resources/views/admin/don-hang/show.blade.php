@@ -58,12 +58,30 @@
                     </tr>
                 @endif
                 <tr>
-                    <th colspan="3" scope="row">Tổng tiền</th>
-                    <td class="so"><strong>{{ number_format($donHang->tong_tien, 0, ',', '.') }} đ</strong></td>
+                    <th colspan="3" scope="row">Tiền hàng</th>
+                    <td class="so">{{ number_format($donHang->tong_tien, 0, ',', '.') }} đ</td>
+                </tr>
+                <tr>
+                    <th colspan="3" scope="row">Phí giao hàng</th>
+                    <td class="so">{{ number_format($donHang->phi_giao_hang, 0, ',', '.') }} đ</td>
+                </tr>
+                <tr>
+                    <th colspan="3" scope="row">Tổng thanh toán</th>
+                    <td class="so"><strong>{{ number_format(\App\Support\ThanhToan::tongDon($donHang), 0, ',', '.') }} đ</strong></td>
                 </tr>
             </tfoot>
         </table>
     </div>
+
+    <section>
+        <h2>Thanh toán</h2>
+        @if ($donHang->phuong_thuc_thanh_toan)
+            <p>{{ \App\Support\ThanhToan::ten($donHang) }}</p>
+            <p><strong>{{ \App\Support\ThanhToan::trangThai($donHang) }}</strong></p>
+        @else
+            <p>Đơn cũ chưa ghi nhận phương thức thanh toán.</p>
+        @endif
+    </section>
 
     @if (count($tiepTheo) > 0)
         <section>
@@ -84,6 +102,9 @@
             </form>
             @if (in_array('da_huy', $tiepTheo, true))
                 <p class="nho">Khi hủy đơn, hệ thống hoàn lại số lượng từng sản phẩm vào kho. Đơn đã hủy sẽ được khóa.</p>
+                @if ($donHang->phuong_thuc_thanh_toan === 'mo_phong')
+                    <p class="nho">Khi hủy đơn trực tuyến, hệ thống mô phỏng hoàn tiền cho cả tiền hàng và phí giao hàng.</p>
+                @endif
             @endif
         </section>
     @else

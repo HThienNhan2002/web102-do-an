@@ -5,6 +5,7 @@
     <link rel="stylesheet" href="{{ asset('boxing/ma-giam-gia.css') }}">
     <script src="{{ asset('boxing/ma-giam-gia.js') }}" defer></script>
     <link rel="stylesheet" href="{{ asset('boxing/don-hang.css') }}">
+    <link rel="stylesheet" href="{{ asset('boxing/thanh-toan.css') }}">
     @php
         $cacMau = collect($danhSachSanPham);
         $soDoiTheoMau = $gioHang ?? (array) session('gio_hang', []);
@@ -34,6 +35,11 @@
 
         @if ($errors->has('gio_hang') || session('loi'))
             <p class="loi" role="alert">{{ $errors->first('gio_hang') ?: session('loi') }}</p>
+        @elseif ($errors->hasAny(['thanh_toan', 'phuong_thuc', 'ket_qua_mo_phong']))
+            <p class="loi" role="alert">
+                {{ $errors->first('thanh_toan') ?: ($errors->first('phuong_thuc') ?: $errors->first('ket_qua_mo_phong')) }}
+                <a href="#thanh-toan"><u>Xem phương thức thanh toán</u></a>
+            </p>
         @elseif ($errors->any() || $loiDienThoai)
             <p class="loi" role="alert">Kiểm tra lại thông tin người nhận bên dưới.</p>
         @endif
@@ -76,6 +82,7 @@
                         <p id="loi-dia-chi" class="dh-loi">Nhập địa chỉ người nhận, tối đa 255 ký tự.</p>
                     @enderror
                 </div>
+                @include('cua-hang.phuong-thuc-thanh-toan')
             </section>
 
             <section class="dh-hop" aria-labelledby="don-cua-ban">
@@ -108,10 +115,10 @@
                     @include('cua-hang.giam-theo-ma', [
                         'tamTinh' => $tinhTien['tamTinh'], 'tenMa' => $tinhTien['maGiamGia'], 'soTienMa' => $tinhTien['giamTheoMa'],
                     ])
-                    <div class="dh-hang dh-tong">
-                        <span>Tổng tiền <small>({{ $tongDoi }} đôi)</small></span>
-                        <strong>{{ number_format($tongTien, 0, ',', '.') }} đ</strong>
-                    </div>
+                    @include('cua-hang.tong-thanh-toan', [
+                        'tienHang' => $tongTien, 'phiGiaoHang' => $tinhTien['phiGiaoHang'],
+                        'tongThanhToan' => $tinhTien['canTra'],
+                    ])
                     @if ($tinhTien['loiMa'])
                         <p class="loi" role="alert">Bỏ mã hoặc sửa giỏ trước khi xác nhận đơn.</p>
                     @else

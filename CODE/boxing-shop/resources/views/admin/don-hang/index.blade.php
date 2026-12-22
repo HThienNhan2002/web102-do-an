@@ -36,7 +36,14 @@
                         <td data-nhan="Mã đơn"><strong>#{{ $donHang->id }}</strong></td>
                         <td data-nhan="Ngày đặt">{{ $donHang->created_at?->timezone('Asia/Ho_Chi_Minh')->format('d/m/Y H:i') ?? '—' }}</td>
                         <td data-nhan="Người nhận">{{ $donHang->ho_ten }}</td>
-                        <td data-nhan="Tổng tiền" class="so">{{ number_format($donHang->tong_tien, 0, ',', '.') }} đ</td>
+                        <td data-nhan="Tổng tiền" class="so">
+                            <div>
+                                <strong>{{ number_format(\App\Support\ThanhToan::tongDon($donHang), 0, ',', '.') }} đ</strong>
+                                @if ($donHang->phi_giao_hang > 0)
+                                    <div class="nho">Tiền hàng {{ number_format($donHang->tong_tien, 0, ',', '.') }} đ</div>
+                                @endif
+                            </div>
+                        </td>
                         <td data-nhan="Trạng thái">
                             <span class="nhan {{ $donHang->trang_thai }}">{{ $tenTrangThai[$donHang->trang_thai] ?? 'Chưa xác định' }}</span>
                         </td>

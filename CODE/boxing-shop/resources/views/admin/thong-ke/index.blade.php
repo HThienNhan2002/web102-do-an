@@ -51,7 +51,7 @@
             <h1>Thống kê doanh thu</h1>
             <a href="{{ route('admin.don-hang.index') }}">Quản lý đơn hàng →</a>
         </div>
-        <p class="nho">Chỉ tính đơn đã hoàn thành. Doanh thu đã trừ ưu đãi thành viên và mã giảm giá. Ngày và tháng tính theo giờ Việt Nam.</p>
+        <p class="nho">Chỉ tính đơn đã hoàn thành. Doanh thu là tiền hàng sau ưu đãi thành viên và mã giảm giá, chưa gồm phí giao hàng. Ngày và tháng tính theo giờ Việt Nam.</p>
 
         <form method="GET" action="{{ route('admin.thong-ke.index') }}">
             <label for="ngay">Ngày thống kê</label>
@@ -109,7 +109,7 @@
 
                 <section>
                     <h3>Đơn hoàn thành gần nhất</h3>
-                    <p class="nho">Chọn mã đơn để kiểm tra từng sản phẩm.</p>
+                    <p class="nho">Số tiền dưới đây chưa gồm phí giao hàng. Chọn mã đơn để xem chi tiết.</p>
                     <ol>
                         @foreach ($donGanDay as $don)
                             <li class="hang">
