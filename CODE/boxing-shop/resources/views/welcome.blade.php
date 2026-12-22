@@ -2,6 +2,7 @@
 @section('tieu_de', 'Găng tay boxing')
 
 @section('noi_dung')
+    <link rel="stylesheet" href="{{ asset('boxing/danh-muc.css') }}">
     @php
         // Giữ tên biến và tham số GET mà SanPhamController đã dùng.
         $cacMau = collect($danhSachSanPham ?? []);
@@ -44,6 +45,23 @@
         </div>
 
         <form id="bo-loc" class="bo-loc" method="GET" action="{{ url('/') }}#san-pham" role="search">
+            @if ($danhMucs->isNotEmpty())
+                <fieldset class="dm-loc">
+                    <legend class="an">Danh mục găng tay</legend>
+                    <div class="dm-lua-chon">
+                        <label>
+                            <input type="radio" name="danh_muc" value="" @checked($dangChon === null)>
+                            <span>Tất cả</span>
+                        </label>
+                        @foreach ($danhMucs as $ma => $ten)
+                            <label>
+                                <input type="radio" name="danh_muc" value="{{ $ma }}" @checked($dangChon === (int) $ma)>
+                                <span>{{ $ten }}</span>
+                            </label>
+                        @endforeach
+                    </div>
+                </fieldset>
+            @endif
             <label class="o-tim">
                 <span class="an">Tìm theo tên sản phẩm</span>
                 <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
@@ -84,7 +102,7 @@
             @if ($loiLoc)
                 <p role="alert" class="loi" data-loi-loc>{{ $loiLoc }}</p>
             @endif
-            @if (!$saiGia)
+            @if (!$loiLoc)
                 @include('cua-hang.danh-sach', ['gioHienTai' => (array) session('gio_hang', [])])
             @endif
         </div>

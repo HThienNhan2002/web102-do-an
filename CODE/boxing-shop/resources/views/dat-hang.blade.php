@@ -95,7 +95,9 @@
                     @php
                         $soDoi = (int) ($soDoiTheoMau[$sp->id] ?? 0);
                         $canhBao = null;
-                        if ($sp->tonkho < 1) {
+                        if (!$sp->dang_ban) {
+                            $canhBao = 'Mẫu này tạm ngừng bán. Hãy xóa mẫu này khỏi giỏ.';
+                        } elseif ($sp->tonkho < 1) {
                             $canhBao = 'Mẫu này đã hết hàng.';
                         } elseif ($soDoi < 1 || $soDoi > $sp->tonkho) {
                             $canhBao = 'Chọn từ 1 đến '.$sp->tonkho.' đôi.';

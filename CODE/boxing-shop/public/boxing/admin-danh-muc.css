@@ -1,0 +1,74 @@
+.dm-admin { --do:#a1221d; --vien:#dce1e8; --nen:#f6f8fa; overflow-wrap:anywhere }
+.dm-admin > .hang { margin-bottom:13px; font-size:14px }
+.dm-admin h1 { line-height:1.2; letter-spacing:-.02em; margin:0 0 10px }
+.dm-admin .dm-luoi {
+    display:grid; grid-template-columns:minmax(290px,.82fr) minmax(0,1.4fr);
+    align-items:start; gap:20px; margin-top:24px
+}
+.dm-admin section { padding:0; margin:0; min-width:0; border-radius:14px }
+.dm-admin .dm-dau { display:flex; align-items:center; gap:10px; padding:20px 20px 0 }
+.dm-admin h2 { margin:0; font-size:20px }
+.dm-admin .dm-dem { background:#f0f2f5; color:#424955; padding:3px 10px; border-radius:20px; font-size:13px; font-weight:700 }
+.dm-admin .dm-tao, .dm-admin .dm-doi {
+    display:grid; grid-template-columns:minmax(0,1fr) auto; gap:6px 8px; align-items:end; margin:0
+}
+.dm-admin .dm-tao { padding:15px 20px 22px }
+.dm-tao label, .dm-doi label { grid-column:1/-1 }
+.dm-admin label { font-size:14px; font-weight:600; min-width:0 }
+.dm-admin input[type=text], .dm-admin select, .dm-admin textarea {
+    width:100%; display:block; min-width:0; background:white; border:1px solid #aeb9c5; border-radius:8px;
+    min-height:44px; color:inherit; font:400 16px/1.4 system-ui,sans-serif; padding:9px 11px
+}
+.dm-admin textarea { resize:vertical; min-height:88px }
+.dm-admin textarea, .dm-admin select { margin-top:6px }
+.dm-admin button { min-height:44px; font-size:14px; padding:8px 14px; border-radius:8px }
+.dm-admin button:hover { background:#791615 }
+.dm-admin .dm-xoa { border:0; background:transparent; color:var(--do); text-decoration:underline; text-underline-offset:4px; padding:0 }
+.dm-admin :focus-visible { outline:3px solid #2166b1; outline-offset:3px }
+.dm-admin .dm-huong-dan { margin:6px 20px 20px }
+.dm-admin .dm-trong { padding:16px 20px; background:var(--nen) }
+.dm-admin .dm-ghi-chu { padding:14px 20px; margin:0; border-top:1px solid var(--vien); font-size:13px }
+.dm-dong { border-top:1px solid var(--vien) }
+.dm-dong:last-child { border-radius:0 0 14px 14px }
+.dm-dong > summary {
+    display:grid; grid-template-columns:minmax(0,1fr) auto; list-style:none; cursor:pointer;
+    gap:12px; align-items:center; padding:16px 20px; border-radius:inherit; min-height:65px
+}
+.dm-dong > summary::-webkit-details-marker { display:none }
+.dm-dong > summary:hover { background:#f6f8fb }
+.dm-dong[open] > summary { border-radius:0; background:#f8fafc; border-left:3px solid var(--do); padding-left:17px }
+.dm-dong .dm-tom-tat { display:grid; gap:2px; min-width:0 }
+.dm-tom-tat strong { font-size:15px }
+.dm-tom-tat small { color:#515c6a; font-size:13px }
+.dm-dong .dm-sua { color:#184e8d; font-size:14px; display:inline-flex; align-items:center; gap:10px; font-weight:600 }
+.dm-dong .dm-sua::after {
+    content:""; display:block; width:7px; height:7px; border-right:1.5px solid currentColor;
+    border-bottom:1.5px solid currentColor; transform:translateY(-2px) rotate(45deg)
+}
+.dm-dong[open] .dm-sua::after { transform:translateY(2px) rotate(225deg) }
+.dm-dong .dm-mo { padding:0 20px 18px; background:#f8fafc; border-radius:inherit; margin:0 }
+.dm-dong .dm-mo p { margin:10px 0 0; font-size:13px }
+.dm-san-pham > summary { grid-template-columns:58px minmax(0,1fr) auto auto; gap:16px }
+.dm-anh { display:grid; place-items:center; width:58px; height:58px; background:#eef1f5; border-radius:9px; color:#465260; font-size:13px }
+.dm-anh img { width:100%; height:100%; object-fit:contain; mix-blend-mode:multiply; border-radius:9px }
+.dm-dong .dm-bieu-mau { display:grid; grid-template-columns:minmax(0,1fr) minmax(125px,.7fr); gap:14px; align-items:start }
+.dm-bieu-mau .dm-rong { grid-column:1/-1 }
+.dm-bieu-mau .hang { font-size:14px }
+.dm-bieu-mau .hang button { margin-left:auto }
+.dm-dong .dm-bieu-mau p { margin:0 }
+@media (max-width:920px) {
+    .dm-admin .dm-luoi { grid-template-columns:minmax(0,1fr) }
+}
+@media (max-width:570px) {
+    .dm-admin .dm-tao, .dm-admin .dm-dau, .dm-admin .dm-ghi-chu, .dm-dong .dm-mo, .dm-dong > summary { padding-inline:14px }
+    .dm-admin .dm-huong-dan { margin-inline:14px }
+    .dm-dong[open] > summary { padding-left:11px }
+    .dm-san-pham > summary { grid-template-columns:48px minmax(0,1fr) auto; gap:6px 10px }
+    .dm-anh { width:48px; height:48px; grid-row:1/3 }
+    .dm-tom-tat strong { font-size:14px }
+    .dm-tom-tat small { font-size:12px }
+    .dm-san-pham .nhan { grid-area:2/2; justify-self:start; font-size:12px }
+    .dm-san-pham .dm-sua { grid-area:1/3/3/4 }
+    .dm-dong .dm-bieu-mau { grid-template-columns:minmax(0,1fr) }
+    .dm-bieu-mau .hang button { width:100% }
+}

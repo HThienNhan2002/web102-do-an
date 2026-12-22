@@ -30,6 +30,9 @@
                 </div>
                 <h3>{{ $sp->ten }}</h3>
             </a>
+            @if ($sp->ten_danh_muc)
+                <span class="dm-ten">{{ $sp->ten_danh_muc }}</span>
+            @endif
             <div class="mo-ta">
                 <span>{{ $sp->mau }}</span>
                 @if ($coHang)
@@ -65,7 +68,7 @@
     @empty
         <div class="trong">
             <h3>Chưa tìm thấy mẫu găng phù hợp</h3>
-            <p>Thử đổi từ khóa hoặc khoảng giá.</p>
+            <p>Thử đổi danh mục, từ khóa hoặc khoảng giá.</p>
             <a href="{{ url('/') }}#san-pham" data-xoa-loc>Xóa bộ lọc</a>
         </div>
     @endforelse

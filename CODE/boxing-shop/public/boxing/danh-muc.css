@@ -1,0 +1,30 @@
+/* Nút chọn nằm trong cùng form GET với từ khóa, khoảng giá và tồn kho. */
+.bo-loc .dm-loc {
+    grid-column:1/-1; width:100%; min-width:0; margin:0; padding:0; border:0
+}
+.dm-lua-chon { display:flex; flex-wrap:wrap; align-items:center; gap:8px }
+.dm-lua-chon label { position:relative; max-width:100%; cursor:pointer }
+.dm-lua-chon input { position:absolute; width:1px; height:1px; clip-path:inset(50%) }
+.dm-lua-chon span {
+    display:flex; gap:9px; justify-content:center; align-items:center; min-height:40px; padding:8px 17px;
+    border-radius:24px; color:#424951; border:1px solid var(--vien); font-size:14px;
+    background:white; font-weight:700; line-height:1.3; overflow-wrap:anywhere
+}
+.dm-lua-chon span:hover { border-color:var(--den) }
+.dm-lua-chon input:checked + span { background:var(--den); color:white; border-color:var(--den) }
+.dm-lua-chon input:checked + span::before {
+    content:""; width:7px; height:7px; background:#ff4b44; border-radius:50%; flex:none
+}
+.dm-lua-chon input:focus-visible + span { outline:3px solid #226bc1; outline-offset:3px }
+.mau .dm-ten { font-size:12px; font-weight:700; color:#545961; overflow-wrap:anywhere; margin-bottom:4px }
+.mh .dm-ve-nhom { display:inline-flex; align-items:center; gap:8px; color:#b21c1b; font-weight:700; font-size:14px; overflow-wrap:anywhere }
+.dm-ve-nhom .icon { width:17px; height:17px; flex:none }
+.dm-mo-ta { margin:0 0 23px; max-width:64ch }
+.mh .dm-mo-ta h2 { font:700 15px/1.45 InterShop,Arial,sans-serif; text-transform:none; letter-spacing:0 }
+.dm-mo-ta p { color:var(--xam); font-size:14px; line-height:1.65; white-space:pre-line; overflow-wrap:anywhere; margin-top:6px }
+@media (max-width:600px) {
+    .dm-lua-chon { gap:6px }
+    .dm-lua-chon span { padding:7px 11px; gap:6px; min-height:42px; font-size:13px }
+    .dm-mo-ta { margin-bottom:18px }
+    .mau .dm-ten { font-size:11px }
+}

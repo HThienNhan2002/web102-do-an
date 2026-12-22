@@ -39,12 +39,13 @@
                             $soDoi = (int) ($soDoiTheoMau[$sanPham->id] ?? 0);
                             $donGia = $tinhTien['donGia'][$sanPham->id];
                             $thanhTien = $donGia * $soDoi;
-                            $conDu = $soDoi > 0 && $soDoi <= $sanPham->tonkho;
+                            $dangBan = (bool) $sanPham->dang_ban;
+                            $conDu = $dangBan && $soDoi > 0 && $soDoi <= $sanPham->tonkho;
                             $duHang = $duHang && $conDu;
                             $chiTiet = url('/gang-tay-'.$sanPham->oz.'-oz');
                         @endphp
                         <article class="mh-dong" data-dong>
-                            <a class="hinh mh-anh-nho" href="{{ $chiTiet }}" aria-label="Xem {{ $sanPham->ten }}">
+                            <a class="hinh mh-anh-nho" @if ($dangBan) href="{{ $chiTiet }}" aria-label="Xem {{ $sanPham->ten }}" @endif>
                                 @if ($sanPham->hinh_anh)
                                     <img src="{{ asset('storage/'.$sanPham->hinh_anh) }}" alt="{{ $sanPham->ten }}">
                                 @else
@@ -52,14 +53,22 @@
                                 @endif
                             </a>
                             <div class="mh-mau">
-                                <h2><a href="{{ $chiTiet }}">{{ $sanPham->ten }}</a></h2>
+                                <h2>
+                                    @if ($dangBan)
+                                        <a href="{{ $chiTiet }}">{{ $sanPham->ten }}</a>
+                                    @else
+                                        {{ $sanPham->ten }}
+                                    @endif
+                                </h2>
                                 <p>{{ $sanPham->mau }} <span aria-hidden="true">·</span> {{ $sanPham->oz }} oz</p>
                                 <p>{{ number_format($donGia, 0, ',', '.') }} đ / đôi
                                     @if ($donGia < $sanPham->gia)
                                         <del>{{ number_format($sanPham->gia, 0, ',', '.') }} đ</del>
                                     @endif
                                 </p>
-                                @if ($sanPham->tonkho < 1)
+                                @if (!$dangBan)
+                                    <p class="mh-canh-bao">Mẫu này tạm ngừng bán. Hãy xóa mẫu này để tiếp tục.</p>
+                                @elseif ($sanPham->tonkho < 1)
                                     <p class="mh-canh-bao">Hết hàng. Hãy xóa mẫu này để tiếp tục.</p>
                                 @elseif (!$conDu)
                                     <p class="mh-canh-bao">Chỉ còn {{ $sanPham->tonkho }} đôi. Hãy cập nhật số lượng.</p>
@@ -70,7 +79,7 @@
                                 <strong>{{ number_format($thanhTien, 0, ',', '.') }} đ</strong>
                                 <span>{{ $soDoi }} đôi</span>
                             </div>
-                            @if ($sanPham->tonkho > 0)
+                            @if ($dangBan && $sanPham->tonkho > 0)
                                 <form method="POST" action="{{ route('gio-hang.cap-nhat', ['id' => $sanPham->id]) }}"
                                       class="mh-sua" data-sua>
                                     @csrf
@@ -129,7 +138,7 @@
                             <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
                         </a>
                     @else
-                        <p class="mh-canh-bao" role="alert">Kiểm tra lại các mẫu không đủ hàng trước khi đặt.</p>
+                        <p class="mh-canh-bao" role="alert">Kiểm tra các mẫu có cảnh báo trước khi đặt.</p>
                     @endif
                     <a href="{{ url('/') }}#san-pham" class="mh-mua-tiep">
                         <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg>

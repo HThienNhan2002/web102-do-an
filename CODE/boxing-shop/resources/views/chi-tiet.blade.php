@@ -2,6 +2,7 @@
 @section('tieu_de'){{ $sanPham->ten }}@endsection
 
 @section('noi_dung')
+    <link rel="stylesheet" href="{{ asset('boxing/danh-muc.css') }}">
     @php
         $gioHienTai = (array) session('gio_hang', []);
         $daCo = (int) ($gioHienTai[$sanPham->id] ?? 0);
@@ -26,7 +27,16 @@
             </div>
 
             <div class="mh-thong-tin">
-                <p class="chu-nho">Chi tiết sản phẩm</p>
+                @if ($sanPham->ten_danh_muc)
+                    <a class="dm-ve-nhom" href="{{ url('/') }}?danh_muc={{ $sanPham->danh_muc_id }}#san-pham">
+                        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M20 12H4m7-7-7 7 7 7"/>
+                        </svg>
+                        {{ $sanPham->ten_danh_muc }}
+                    </a>
+                @else
+                    <p class="chu-nho">Chi tiết sản phẩm</p>
+                @endif
                 <h1>{{ $sanPham->ten }}</h1>
                 <div class="mh-gia">
                     <strong>{{ number_format($donGia, 0, ',', '.') }} đ</strong>
@@ -50,6 +60,15 @@
                         </dd>
                     </div>
                 </dl>
+
+                <div class="dm-mo-ta">
+                    <h2>Mô tả sản phẩm</h2>
+                    @if (filled($sanPham->mo_ta))
+                        <p>{{ $sanPham->mo_ta }}</p>
+                    @else
+                        <p>Mỗi đôi gồm hai găng tay boxing màu {{ mb_strtolower($sanPham->mau) }}, trọng lượng {{ $sanPham->oz }} oz.</p>
+                    @endif
+                </div>
 
                 @if ($daCo > 0)
                     <p class="mh-goi-y">Trong giỏ đã có {{ $daCo }} đôi mẫu này.</p>

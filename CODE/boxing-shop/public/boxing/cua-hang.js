@@ -120,12 +120,17 @@ if (boLoc && window.fetch && window.AbortController && window.DOMParser) {
         locSanPham();
     });
     boLoc.elements.con_hang.addEventListener('change', locSanPham);
+    const danhMucs = boLoc.querySelectorAll('input[name="danh_muc"]');
+    for (const luaChon of danhMucs) {
+        luaChon.addEventListener('change', locSanPham);
+    }
     document.getElementById('san-pham').addEventListener('click', (event) => {
         const lienKet = event.target.closest('[data-xoa-loc]');
         if (!lienKet || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
         event.preventDefault();
         for (const ten of ['tu_khoa', 'gia_tu', 'gia_den']) boLoc.elements[ten].value = '';
         boLoc.elements.con_hang.checked = false;
+        for (const luaChon of danhMucs) luaChon.checked = luaChon.value === '';
         sapXep.value = 'mac-dinh';
         boLoc.elements.tu_khoa.focus({ preventScroll: true });
         locSanPham();

@@ -10,6 +10,7 @@ use App\Models\ChiTietDonHang;
 use App\Support\GiaThanhVien;
 use App\Support\MaGiamGia;
 use App\Support\ThanhToan;
+use App\Support\TrungBay;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -51,13 +52,13 @@ class GioHangController extends Controller
         }
 
         $ma = MaGiamGia::chuanHoa($request->input('ma_nhap'));
-        $cacMau = SanPham::whereIn('id', array_keys($gioHang))->get();
+        $cacMau = TrungBay::dangBan()->whereIn('san_phams.id', array_keys($gioHang))->get();
         $duHang = $cacMau->count() === count($gioHang) && $cacMau->every(function ($mau) use ($gioHang) {
             $soDoi = $gioHang[$mau->id] ?? null;
             return is_int($soDoi) && $soDoi > 0 && $soDoi <= $mau->tonkho;
         });
         if (!$duHang) {
-            return $this->sauKhiSuaMa($request)->with('loi_ma', 'Cập nhật số đôi trong giỏ trước khi áp dụng mã.');
+            return $this->sauKhiSuaMa($request)->with('loi_ma', 'Kiểm tra mẫu tạm ngừng bán và số đôi trong giỏ trước khi áp dụng mã.');
         }
 
         $bangGia = GiaThanhVien::cho($request->user());
@@ -88,7 +89,8 @@ class GioHangController extends Controller
     public function index()
     {
         $gioHang = session()->get('gio_hang', []);
-        $danhSachSanPham = SanPham::whereIn('id', array_keys($gioHang))->get();
+        // Giữ cả các mẫu vừa ngừng bán để khách có thể xóa khỏi giỏ.
+        $danhSachSanPham = TrungBay::tatCa()->whereIn('san_phams.id', array_keys($gioHang))->get();
 
         $bangGia = GiaThanhVien::cho(Auth::user());
 
@@ -109,7 +111,7 @@ class GioHangController extends Controller
 
     public function them($id)
     {
-        $sanPham = SanPham::findOrFail($id);
+        $sanPham = TrungBay::dangBan()->where('san_phams.id', $id)->firstOrFail();
 
         $duLieu = request()->validate([
             'so_luong' => ['required', 'integer', 'min:1'],
@@ -152,7 +154,7 @@ class GioHangController extends Controller
         $gioHang = session()->get('gio_hang', []);
         abort_unless(isset($gioHang[$id]), 404);
 
-        $sanPham = SanPham::findOrFail($id);
+        $sanPham = TrungBay::dangBan()->where('san_phams.id', $id)->firstOrFail();
 
         $duLieu = request()->validate([
             'so_luong' => ['required', 'integer', 'min:1', 'max:' . $sanPham->tonkho],
@@ -169,7 +171,8 @@ class GioHangController extends Controller
     public function xacNhan()
     {
         $gioHang = session()->get('gio_hang', []);
-        $danhSachSanPham = SanPham::whereIn('id', array_keys($gioHang))->get();
+        // Giữ cả các mẫu vừa ngừng bán để khách có thể xóa khỏi giỏ.
+        $danhSachSanPham = TrungBay::tatCa()->whereIn('san_phams.id', array_keys($gioHang))->get();
 
         if ($danhSachSanPham->isEmpty()) {
             return redirect('/gio-hang');
@@ -224,6 +227,11 @@ class GioHangController extends Controller
             if ($cacMau->count() !== count($gioHang)) {
                 throw ValidationException::withMessages([
                     'gio_hang' => 'Một sản phẩm trong giỏ không còn tồn tại.',
+                ]);
+            }
+            if (TrungBay::coMauTamAn(array_keys($gioHang))) {
+                throw ValidationException::withMessages([
+                    'gio_hang' => 'Có mẫu đã tạm ngừng bán. Hãy quay lại giỏ hàng và xóa mẫu này trước khi đặt.',
                 ]);
             }
             foreach ($cacMau as $mau) {

@@ -6,6 +6,7 @@
         Quản lý sản phẩm
     </a>
 </p>
+<p><a href="{{ route('admin.danh-muc.index') }}">Danh mục và hiển thị sản phẩm</a></p>
 <p>
     <a href="{{ route('admin.don-hang.index') }}">
         Quản lý đơn hàng
