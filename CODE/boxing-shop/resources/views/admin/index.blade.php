@@ -12,6 +12,7 @@
         Quản lý đơn hàng
     </a>
 </p>
+<p><a href="{{ route('admin.khach-hang.index') }}">Tra cứu khách hàng</a></p>
 <p>
     <a href="{{ route('admin.thong-ke.index') }}">
         Thống kê doanh thu

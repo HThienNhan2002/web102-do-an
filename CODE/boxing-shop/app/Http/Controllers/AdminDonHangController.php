@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\DonHang;
 use App\Models\SanPham;
+use App\Support\TraCuu;
 use App\Support\TrangThaiDonHang;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -15,19 +16,28 @@ class AdminDonHangController extends Controller
     public function index(Request $request)
     {
         $duLieu = $request->validate([
+            'tu_khoa' => ['nullable', 'string', 'max:255'],
             'trang_thai' => ['nullable', 'string', Rule::in(array_keys(TrangThaiDonHang::TEN))],
+            'page' => ['nullable', 'integer', 'min:1'],
+        ], [
+            'tu_khoa.*' => 'Nhập từ khóa không quá 255 ký tự.',
+            'trang_thai.*' => 'Chọn trạng thái đơn hàng trong danh sách.',
+            'page.*' => 'Số trang không hợp lệ.',
         ]);
 
+        $tuKhoa = trim($duLieu['tu_khoa'] ?? '');
         $trangThai = $duLieu['trang_thai'] ?? null;
-        $query = DonHang::query();
+        $query = TraCuu::donHang($tuKhoa);
         if ($trangThai) {
             $query->where('trang_thai', $trangThai);
         }
 
-        $danhSachDonHang = $query->orderByDesc('id')->paginate(10)->withQueryString();
+        $danhSachDonHang = $query->orderByDesc('id')->paginate(10)
+            ->appends($request->only('tu_khoa', 'trang_thai'));
 
         return view('admin.don-hang.index', [
             'danhSachDonHang' => $danhSachDonHang,
+            'tuKhoa' => $tuKhoa,
             'trangThai' => $trangThai,
             'tenTrangThai' => TrangThaiDonHang::TEN,
         ]);
@@ -36,9 +46,13 @@ class AdminDonHangController extends Controller
     public function show(int $id)
     {
         $donHang = DonHang::with('chiTiet.sanPham')->findOrFail($id);
+        $chuDon = $donHang->user_id === null
+            ? null
+            : TraCuu::khachHang()->find($donHang->user_id, ['id', 'name']);
 
         return view('admin.don-hang.show', [
             'donHang' => $donHang,
+            'chuDon' => $chuDon,
             'tenTrangThai' => TrangThaiDonHang::TEN,
             'tiepTheo' => TrangThaiDonHang::CHUYEN[$donHang->trang_thai] ?? [],
         ]);

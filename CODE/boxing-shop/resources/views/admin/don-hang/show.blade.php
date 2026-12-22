@@ -12,6 +12,15 @@
         <h2>Thông tin người nhận</h2>
         <p><strong>{{ $donHang->ho_ten }}</strong> · {{ $donHang->dien_thoai }}</p>
         <p>{{ $donHang->dia_chi }}</p>
+        @if ($chuDon)
+            <p class="nho">Tài khoản đặt hàng ·
+                <a href="{{ route('admin.khach-hang.show', $chuDon->id) }}">{{ $chuDon->name }} · Xem hồ sơ</a>
+            </p>
+        @elseif ($donHang->user_id === null)
+            <p class="nho">Đơn vãng lai · Không liên kết tài khoản</p>
+        @else
+            <p class="nho">Đơn không gắn với tài khoản khách hàng hiện có.</p>
+        @endif
     </section>
 
     <div class="bang">
