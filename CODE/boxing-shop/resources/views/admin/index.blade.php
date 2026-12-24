@@ -1,45 +1,66 @@
-<h1>Trang quản trị Boxing Shop</h1>
+<!doctype html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Trang quản trị Boxing Shop</title>
+    <link rel="icon" type="image/svg+xml" href="{{ asset('boxing/bieu-tuong.svg') }}">
+    <link rel="stylesheet" href="{{ asset('boxing/admin-tong-quan.css') }}">
+</head>
+<body>
+    @include('admin.tong-quan.bieu-tuong')
+    <a href="#noi-dung" class="bo-qua">Đến nội dung chính</a>
+    <header>
+        <div class="khung tren">
+            <a class="logo" href="{{ route('admin.index') }}" aria-label="Trang quản trị Boxing Shop">
+                <img src="{{ asset('boxing/bieu-tuong.svg') }}" width="38" height="32" alt="">
+                <span>BOXING <b>SHOP</b></span>
+            </a>
+            <span class="vai-tro">Quản trị</span>
+            <div class="tai-khoan">
+                <span class="ten-admin">{{ auth()->user()->name }}</span>
+                <a href="{{ url('/') }}" class="cua-hang" aria-label="Xem cửa hàng">
+                    <svg aria-hidden="true"><use href="#i-store"/></svg>
+                    <span>Cửa hàng</span>
+                </a>
+                <form method="POST" action="{{ route('dang-xuat') }}">
+                    @csrf
+                    <button type="submit" aria-label="Đăng xuất">
+                        <svg aria-hidden="true"><use href="#i-out"/></svg>
+                        <span>Đăng xuất</span>
+                    </button>
+                </form>
+            </div>
+        </div>
+    </header>
 
-<p>Xin chào, {{ Auth::user()->name }}</p>
-<p>
-    <a href="{{ route('admin.san-pham.index') }}">
-        Quản lý sản phẩm
-    </a>
-</p>
-<p><a href="{{ route('admin.danh-muc.index') }}">Danh mục và hiển thị sản phẩm</a></p>
-<p>
-    <a href="{{ route('admin.don-hang.index') }}">
-        Quản lý đơn hàng
-    </a>
-</p>
-<p><a href="{{ route('admin.khach-hang.index') }}">Tra cứu khách hàng</a></p>
-<p>
-    <a href="{{ route('admin.thong-ke.index') }}">
-        Thống kê doanh thu
-    </a>
-</p>
-<p><a href="{{ route('admin.gia-thanh-vien.edit') }}">Giá thành viên</a></p>
-<p><a href="{{ route('admin.ma-giam-gia.index') }}">Mã giảm giá</a></p>
-<hr>
+    <div class="dieu-huong">
+        <div class="khung">
+            <div class="menu-rong">@include('admin.tong-quan.menu')</div>
+            <details class="menu-gon">
+                <summary>
+                    <svg aria-hidden="true"><use href="#i-menu"/></svg>
+                    Menu quản trị
+                    <svg aria-hidden="true" class="mui-ten"><use href="#i-next"/></svg>
+                </summary>
+                @include('admin.tong-quan.menu')
+            </details>
+        </div>
+    </div>
 
-<h2>Thống kê tổng quan</h2>
+    <main id="noi-dung" class="khung">
+        @if (session('thong_bao'))
+            <p class="bao thanh-cong" role="status">{{ session('thong_bao') }}</p>
+        @endif
+        @if ($errors->any())
+            <p class="bao loi" role="alert">{{ $errors->first() }}</p>
+        @endif
 
-<p>Tổng số mẫu sản phẩm: {{ $tongSanPham }}</p>
-
-<p>Tổng số đơn hàng: {{ $tongDonHang }}</p>
-
-<p>Tổng tài khoản khách hàng: {{ $tongKhachHang }}</p>
-
-<p>
-    Tổng tiền hàng chưa gồm phí giao hàng là
-    <strong>{{ number_format($tongGiaTriDon, 0, ',', '.') }} đồng</strong>
-</p>
-
-<hr>
-
-<a href="/">Quay lại cửa hàng</a>
-
-<form method="POST" action="{{ route('dang-xuat') }}">
-    @csrf
-    <button type="submit">Đăng xuất</button>
-</form>
+        <x-bang-tong-quan
+            :tong-don-hang="$tongDonHang"
+            :tong-khach-hang="$tongKhachHang"
+            :tong-san-pham="$tongSanPham"
+        />
+    </main>
+</body>
+</html>
