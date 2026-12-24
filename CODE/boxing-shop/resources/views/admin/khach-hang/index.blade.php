@@ -1,17 +1,20 @@
-@extends('admin.don-hang.layout')
+@extends('admin.khung')
 @section('tieu_de', 'Tra cứu khách hàng')
 
-@section('noi_dung')
+@push('css_admin')
     <link rel="stylesheet" href="{{ asset('boxing/admin-tra-cuu.css') }}">
+@endpush
+
+@section('noi_dung')
     <div class="tc">
         <div class="tc-dau">
             <h1>Tra cứu khách hàng</h1>
-            <a href="{{ route('admin.don-hang.index') }}">Quản lý đơn hàng →</a>
+            <a class="qt-phu" href="{{ route('admin.don-hang.index') }}">Quản lý đơn hàng →</a>
         </div>
         <form class="tc-loc" method="GET" action="{{ route('admin.khach-hang.index') }}" role="search">
             <div>
                 <label for="tu-khoa">Tìm khách hàng</label>
-                <input type="search" name="tu_khoa" id="tu-khoa" maxlength="255"
+                <input type="search" autocomplete="off" name="tu_khoa" id="tu-khoa" maxlength="255"
                        placeholder="Họ tên, email hoặc số điện thoại" value="{{ $tuKhoa }}">
             </div>
             <div>
@@ -22,8 +25,8 @@
                     <option value="cho" @selected($xacMinh === 'cho')>Chưa xác minh</option>
                 </select>
             </div>
-            <button type="submit">Tìm khách</button>
-            <a href="{{ route('admin.khach-hang.index') }}">Xóa lọc</a>
+            <button type="submit"><svg aria-hidden="true"><use href="#i-tim"/></svg>Tìm khách</button>
+            <a class="qt-xoa-loc" href="{{ route('admin.khach-hang.index') }}">Xóa lọc</a>
         </form>
 
         <div class="tc-dem">

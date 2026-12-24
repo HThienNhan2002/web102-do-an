@@ -23,4 +23,7 @@
     <symbol id="i-calendar" viewBox="0 0 24 24">
         <rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18"/>
     </symbol>
+    <symbol id="i-tim" viewBox="0 0 24 24">
+        <circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/>
+    </symbol>
 </svg>

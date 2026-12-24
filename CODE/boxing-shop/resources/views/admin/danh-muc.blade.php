@@ -1,14 +1,16 @@
-@extends('admin.don-hang.layout')
+@extends('admin.khung')
 @section('tieu_de', 'Danh mục và hiển thị sản phẩm')
 
-@section('noi_dung')
+@push('css_admin')
     <link rel="stylesheet" href="{{ asset('boxing/admin-danh-muc.css') }}">
+@endpush
+
+@section('noi_dung')
     <div class="dm-admin">
-        <div class="hang">
-            <a href="{{ route('admin.index') }}">← Trang quản trị</a>
-            <a href="{{ url('/') }}#san-pham">Xem cửa hàng ↗</a>
+        <div class="hang qt-dau">
+            <h1>Danh mục và hiển thị sản phẩm</h1>
+            <a class="qt-phu" href="{{ url('/') }}#san-pham">Xem cửa hàng ↗</a>
         </div>
-        <h1>Danh mục và hiển thị sản phẩm</h1>
         <p class="nho">Phân loại từng mẫu găng và chọn mẫu hiển thị trên cửa hàng. Sửa ảnh, giá và tồn kho tại
             <a href="{{ route('admin.san-pham.index') }}">Quản lý sản phẩm</a>.
         </p>
@@ -87,7 +89,7 @@
                         $moTa = $suaMau ? old('mo_ta') : $mau->mo_ta;
                         $dangBan = $suaMau ? old('dang_ban', $mau->dang_ban) : $mau->dang_ban;
                     @endphp
-                    <details class="dm-dong dm-san-pham" @if ($suaMau) open @endif>
+                    <details id="mau-{{ $mau->id }}" class="dm-dong dm-san-pham" @if ($suaMau) open @endif>
                         <summary>
                             <span class="dm-anh">
                                 @if ($mau->hinh_anh)

@@ -13,13 +13,11 @@ class AdminController extends Controller
         $tongSanPham = SanPham::count();
         $tongDonHang = DonHang::count();
         $tongKhachHang = User::where('is_admin', false)->count();
-        $tongGiaTriDon = DonHang::sum('tong_tien');
 
         return view('admin.index', [
             'tongSanPham' => $tongSanPham,
             'tongDonHang' => $tongDonHang,
             'tongKhachHang' => $tongKhachHang,
-            'tongGiaTriDon' => $tongGiaTriDon
         ]);
     }
 }

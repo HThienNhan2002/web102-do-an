@@ -1,32 +1,8 @@
-@extends('admin.don-hang.layout')
+@extends('admin.khung')
 @section('tieu_de', 'Mã giảm giá')
 
 @section('noi_dung')
-    <style>
-        .mg-admin { font-variant-numeric:tabular-nums }
-        .mg-admin h1 { margin-bottom:4px }
-        .mg-admin .mg-dau { margin:24px 0 12px }
-        .mg-admin .mg-dau h2 { margin:0 }
-        .mg-admin form { display:grid; grid-template-columns:1fr 1fr 1fr .75fr; align-items:start; gap:16px; margin:15px 0 0 }
-        .mg-admin label { font-size:14px; font-weight:600; min-width:0 }
-        .mg-admin input,.mg-admin select { display:block; margin:6px 0 0; width:100%; min-width:0; border:1px solid #afb8c4; border-radius:7px; padding:10px; height:45px; font:400 16px system-ui,sans-serif; background:white; color:#18212b }
-        .mg-admin input[name=ma] { text-transform:uppercase }
-        .mg-admin .mg-chan { grid-column:1/-1; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px }
-        .mg-admin [aria-invalid] { border-color:#ac211a }
-        .mg-admin :focus-visible { outline:3px solid #2976be; outline-offset:3px }
-        .mg-admin .ma-chu { letter-spacing:.04em; font-weight:700; overflow-wrap:anywhere }
-        .mg-admin tr.dang-sua { background:#fff7e7 }
-        .mg-admin section { scroll-margin:30px }
-        @media (max-width:860px) { .mg-admin form { grid-template-columns:1fr 1fr } }
-        @media (max-width:500px) {
-            .mg-admin form { grid-template-columns:1fr }
-            .mg-admin .mg-chan button { width:100% }
-            .mg-admin td { min-width:0 }
-            .mg-admin .ma-chu { max-width:72%; text-align:right }
-        }
-    </style>
     <div class="mg-admin">
-        <a href="{{ route('admin.index') }}">← Trang quản trị</a>
         <h1>Mã giảm giá</h1>
         <p class="nho">Mỗi đơn dùng một mã. Khách vãng lai và thành viên được giảm một khoản cố định sau khi tính giá thành viên.</p>
         <section id="bieu-mau">

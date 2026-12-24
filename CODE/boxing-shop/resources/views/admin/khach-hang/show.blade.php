@@ -1,10 +1,13 @@
-@extends('admin.don-hang.layout')
+@extends('admin.khung')
 @section('tieu_de', 'Hồ sơ khách hàng')
 
-@section('noi_dung')
+@push('css_admin')
     <link rel="stylesheet" href="{{ asset('boxing/admin-tra-cuu.css') }}">
+@endpush
+
+@section('noi_dung')
     <div class="tc">
-        <a href="{{ route('admin.khach-hang.index') }}">← Danh sách khách hàng</a>
+        <a class="qt-ve" href="{{ route('admin.khach-hang.index') }}">← Danh sách khách hàng</a>
         <div class="tc-dau">
             <h1>{{ $khach->name }}</h1>
             @include('admin.khach-hang.xac-minh')
