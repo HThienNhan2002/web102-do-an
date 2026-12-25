@@ -114,4 +114,68 @@ class MuaHangTest extends TestCase
             ->get('/gio-hang')->assertOk()->assertSee('Chỉ còn 2 đôi')
             ->assertSee('Cập nhật')->assertDontSee('Tiến hành đặt hàng');
     }
+
+    public function test_mau_da_xoa_khong_chan_dat_mau_con_lai(): void
+    {
+        $this->withSession([
+            'gio_hang' => [$this->gangTrang => 2, $this->gangDo => 1],
+            'ma_giam_gia' => 'BOX50',
+        ]);
+        DB::table('san_phams')->where('id', $this->gangDo)->delete();
+
+        $this->get('/gio-hang')->assertOk()
+            ->assertSee('Đã bỏ mẫu không còn trong cửa hàng')
+            ->assertSee('data-so-doi="2"', false)
+            ->assertSee('Tiến hành đặt hàng')
+            ->assertSee('850.000 đ')
+            ->assertSessionHas('gio_hang', [$this->gangTrang => 2])
+            ->assertSessionHas('ma_giam_gia', 'BOX50');
+        $this->get('/gio-hang')->assertOk()->assertDontSee('Đã bỏ mẫu không còn trong cửa hàng');
+        $this->assertDatabaseHas('san_phams', ['id' => $this->gangTrang, 'tonkho' => 2]);
+    }
+
+    public function test_xoa_mau_cuoi_thi_gio_trong_va_bo_ma(): void
+    {
+        $this->withSession(['gio_hang' => [$this->gangDo => 1], 'ma_giam_gia' => 'BOX50']);
+        DB::table('san_phams')->where('id', $this->gangDo)->delete();
+
+        $this->get('/gio-hang')->assertOk()->assertSee('Giỏ hàng trống')
+            ->assertSee('data-so-doi="0"', false)
+            ->assertSessionHas('gio_hang', [])
+            ->assertSessionMissing('ma_giam_gia');
+    }
+
+    public function test_mat_mau_truoc_khi_xac_nhan_phai_xem_lai_gio(): void
+    {
+        $this->withSession([
+            'gio_hang' => [$this->gangTrang => 1, $this->gangDo => 1],
+            'ma_giam_gia' => 'BOX50',
+        ]);
+        DB::table('san_phams')->where('id', $this->gangDo)->delete();
+
+        $this->get('/dat-hang')->assertRedirect('/gio-hang')
+            ->assertSessionHas('gio_hang', [$this->gangTrang => 1]);
+        $this->get('/gio-hang')->assertOk()->assertSee('Đã bỏ mẫu không còn trong cửa hàng')
+            ->assertSee('Mã chưa đủ điều kiện')->assertSee('Bỏ mã')
+            ->assertDontSee('Tiến hành đặt hàng');
+        $this->post('/ma-giam-gia/bo')->assertSessionMissing('ma_giam_gia');
+        $this->get('/gio-hang')->assertOk()->assertSee('Tiến hành đặt hàng');
+    }
+
+    public function test_mat_mau_khi_gui_don_khong_tu_dat_phan_con_lai(): void
+    {
+        $this->withSession(['gio_hang' => [$this->gangTrang => 1, $this->gangDo => 1]]);
+        $baoGia = $this->get('/dat-hang')->assertOk()->viewData('tinhTien')['baoGia'];
+        DB::table('san_phams')->where('id', $this->gangDo)->delete();
+
+        $this->from('/dat-hang')->post('/dat-hang', [
+            'ho_ten' => 'Khách thử', 'dien_thoai' => '0900000000', 'dia_chi' => 'Địa chỉ thử',
+            'phuong_thuc' => 'cod', 'bao_gia' => $baoGia,
+        ])->assertSessionHasErrors('gio_hang');
+        $this->assertDatabaseCount('don_hangs', 0);
+        $this->assertDatabaseCount('chi_tiet_don_hangs', 0);
+        $this->assertDatabaseHas('san_phams', ['id' => $this->gangTrang, 'tonkho' => 2]);
+        $this->get('/gio-hang')->assertOk()->assertSee('Tiến hành đặt hàng')
+            ->assertSessionHas('gio_hang', [$this->gangTrang => 1]);
+    }
 }

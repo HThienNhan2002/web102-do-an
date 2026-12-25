@@ -17,6 +17,8 @@ use Illuminate\Validation\ValidationException;
 
 class GioHangController extends Controller
 {
+    private const MAU_DA_XOA = 'Đã bỏ mẫu không còn trong cửa hàng. Vui lòng kiểm tra lại giỏ hàng.';
+
     // Giữ các trường khách đang nhập khi áp dụng hoặc bỏ mã. Báo giá sẽ được tính lại.
     private const TRUONG_DAT_HANG = ['ho_ten', 'dien_thoai', 'dia_chi', 'phuong_thuc', 'ket_qua_mo_phong'];
 
@@ -86,11 +88,30 @@ class GioHangController extends Controller
         return $this->sauKhiSuaMa($request)->with('da_bo_ma', true);
     }
 
-    public function index()
+    private function docGioHang(): array
     {
         $gioHang = session()->get('gio_hang', []);
-        // Giữ cả các mẫu vừa ngừng bán để khách có thể xóa khỏi giỏ.
-        $danhSachSanPham = TrungBay::tatCa()->whereIn('san_phams.id', array_keys($gioHang))->get();
+        // Mẫu tạm ẩn hoặc hết hàng vẫn còn trong bảng. Giữ lại để khách tự xóa.
+        $cacMau = TrungBay::tatCa()->whereIn('san_phams.id', array_keys($gioHang))->get();
+        $conLai = array_intersect_key($gioHang, array_flip($cacMau->modelKeys()));
+        $coMauDaXoa = $gioHang !== $conLai;
+
+        if ($coMauDaXoa) {
+            session()->put('gio_hang', $conLai);
+            if (empty($conLai)) {
+                session()->forget('ma_giam_gia');
+            }
+        }
+
+        return [$conLai, $cacMau, $coMauDaXoa];
+    }
+
+    public function index()
+    {
+        [$gioHang, $danhSachSanPham, $coMauDaXoa] = $this->docGioHang();
+        if ($coMauDaXoa) {
+            session()->now('thong_bao', self::MAU_DA_XOA);
+        }
 
         $bangGia = GiaThanhVien::cho(Auth::user());
 
@@ -170,9 +191,10 @@ class GioHangController extends Controller
 
     public function xacNhan()
     {
-        $gioHang = session()->get('gio_hang', []);
-        // Giữ cả các mẫu vừa ngừng bán để khách có thể xóa khỏi giỏ.
-        $danhSachSanPham = TrungBay::tatCa()->whereIn('san_phams.id', array_keys($gioHang))->get();
+        [$gioHang, $danhSachSanPham, $coMauDaXoa] = $this->docGioHang();
+        if ($coMauDaXoa) {
+            return redirect('/gio-hang')->with('thong_bao', self::MAU_DA_XOA);
+        }
 
         if ($danhSachSanPham->isEmpty()) {
             return redirect('/gio-hang');
