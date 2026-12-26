@@ -1,0 +1,16 @@
+# One disposable, free Laravel demo. No paid database or persistent disk.
+services:
+  - type: web
+    name: boxing-shop-web102-nhan
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /up
+    autoDeployTrigger: "off"
+    envVars:
+      - key: BOXING_ADMIN_PASSWORD
+        generateValue: true
+      - key: BOXING_MEMBER_PASSWORD
+        generateValue: true
