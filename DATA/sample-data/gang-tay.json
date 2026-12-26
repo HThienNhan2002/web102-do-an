@@ -1,0 +1,30 @@
+[
+    {
+        "oz": 12,
+        "mau": "Trắng",
+        "gia": 450000,
+        "tonkho": 20,
+        "anh": "gang-12.png"
+    },
+    {
+        "oz": 14,
+        "mau": "Đen",
+        "gia": 520000,
+        "tonkho": 20,
+        "anh": "gang-14.png"
+    },
+    {
+        "oz": 16,
+        "mau": "Đỏ",
+        "gia": 600000,
+        "tonkho": 20,
+        "anh": "gang-16.png"
+    },
+    {
+        "oz": 10,
+        "mau": "Xanh",
+        "gia": 400000,
+        "tonkho": 20,
+        "anh": "gang-10.png"
+    }
+]

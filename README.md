@@ -1,22 +1,20 @@
-# Web E-commerce Project Structure
+# Boxing Shop
 
-This folder is a sample structure for the Web E-commerce Project.
+Cửa hàng găng tay boxing cho đồ án Web102 của nhóm HKI2627_Web102_1, Huỳnh Thiện Nhân thực hiện.
 
-## Required top-level folders
+Khách có thể tìm găng theo cỡ, lọc theo giá, đặt hàng không cần đăng ký và theo dõi đơn. Thành viên đăng nhập được giảm giá theo từng đôi. Quản trị viên quản lý sản phẩm, danh mục, ưu đãi, khách hàng và đơn hàng. Báo cáo doanh thu chỉ tính tiền hàng của các đơn hoàn thành.
 
-- `CODE/`: Complete web application source code.
-- `DATABASE/`: Database schema, SQL scripts, and database design files.
-- `DATA/`: Sample product, category, testing, and optional CSV data.
-- `DOCUMENTATION/`: Student information, setup instructions, and final report.
-- `VIDEO/`: YouTube demonstration video link.
+**[Cài đặt và chạy thử trên máy mới](DOCUMENTATION/SETUP.md)**
 
-Teams may add framework-specific files and subfolders inside these required folders. Do not remove or rename the required top-level folders.
+Giữ nguyên cấu trúc khi giải nén. Bộ nạp dữ liệu trong Laravel đọc ảnh và danh sách găng từ thư mục DATA ở ngoài CODE.
 
-Before final submission:
+| Thư mục | Nội dung |
+| --- | --- |
+| [CODE/boxing-shop](CODE/boxing-shop/) | Ứng dụng Laravel 13, migration, seeder và các bài kiểm thử |
+| [DATA/sample-data](DATA/sample-data/) | Bốn mẫu găng và ảnh dùng cho bản cài mới |
+| [DATABASE](DATABASE/) | Tài liệu cơ sở dữ liệu. Khi cài ứng dụng, tạo bảng bằng migration của Laravel |
+| [DOCUMENTATION](DOCUMENTATION/) | Hướng dẫn và tài liệu đồ án |
+| [DOCX](DOCX/) | Tài liệu các mốc kiểm tra |
+| [VIDEO](VIDEO/) | Thư mục dành cho liên kết video trình diễn |
 
-1. Replace the placeholder files with the team's actual project files.
-2. Put all application source code inside `CODE/`.
-3. Complete `DOCUMENTATION/STUDENT_INFO.md` and `DOCUMENTATION/SETUP.md`.
-4. Complete `DOCUMENTATION/TEST_CASES.xlsx` with the team's test cases and results.
-5. Export the final report as `DOCUMENTATION/FINAL_REPORT.pdf`.
-6. Put the submitted YouTube link in `VIDEO/DEMO_LINK.txt`.
+Thanh toán trực tuyến chỉ mô phỏng. Ứng dụng không yêu cầu thông tin thẻ và không chuyển tiền thật.
